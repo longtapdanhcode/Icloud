@@ -1,3 +1,4 @@
+const AppError = require('../../utils/AppError');
 const dashboardService = require("./dashboard.service");
 const { ok } = require("../../utils/response");
 
@@ -23,7 +24,16 @@ async function getLowStock(req, res) {
   return ok(res, products);
 }
 
+async function getMovements(req, res) {
+  const days = req.query.days ?? '7';
+  if (!['7', '30'].includes(days)) {
+    throw AppError.badRequest('Chọn khoảng thời gian 7 hoặc 30 ngày.');
+  }
+  return ok(res, await dashboardService.getMovements(Number(days)));
+}
+
 module.exports = {
+  getMovements,
   getSummary,
   getLowStock,
 };

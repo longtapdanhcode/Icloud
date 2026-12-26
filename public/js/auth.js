@@ -138,3 +138,12 @@ async function initAuth() {
 }
 
 initAuth();
+
+const togglePassword = document.getElementById('togglePassword');
+togglePassword.addEventListener('click', () => {
+  const input = document.getElementById('password');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  togglePassword.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+  togglePassword.querySelector('i').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+});

@@ -1,4 +1,6 @@
 const db = require('../../config/db');
+const images = require('./images');
+const AppError = require('../../utils/AppError');
 
 /**
  * Service: Products
@@ -36,7 +38,7 @@ const SORTABLE_COLUMNS = {
  * @param {string} [options.order='asc']
  * @returns {Promise<{ items: Array, total: number }>}
  */
-async function listProducts({ limit, offset, search, category_id, sort = 'id', order = 'asc' }) {
+async function listProducts({ limit, offset, search, category_id, stock, sort = 'id', order = 'asc' }) {
   const conditions = [];
   const params = [];
 
@@ -53,10 +55,21 @@ async function listProducts({ limit, offset, search, category_id, sort = 'id', o
     params.push(term, term);
   }
 
+  const stockFilters = {
+    alert: 'p.quantity <= p.min_stock',
+    out: 'p.quantity = 0',
+    low: 'p.quantity > 0 AND p.quantity <= p.min_stock',
+    ok: 'p.quantity > p.min_stock',
+  };
+  if (Object.hasOwn(stockFilters, stock)) conditions.push(stockFilters[stock]);
+
   const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
   // 3. Đếm tổng số bản ghi phù hợp với bộ lọc hiện tại
-  const countSql = `SELECT COUNT(*) AS total FROM products p ${whereClause}`;
+  const countSql = `SELECT COUNT(*) AS total,
+    COUNT(CASE WHEN quantity = 0 THEN 1 END) AS out_count,
+    COUNT(CASE WHEN quantity > 0 AND quantity <= min_stock THEN 1 END) AS low_count,
+    COALESCE(SUM(quantity * price), 0) AS inventory_value FROM products p ${whereClause}`;
   const countRows = await db.query(countSql, params);
   const total = Number(countRows[0]?.total || 0);
 
@@ -79,6 +92,7 @@ async function listProducts({ limit, offset, search, category_id, sort = 'id', o
       p.price,
       p.quantity,
       p.min_stock,
+      p.image_url,
       p.created_at
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
@@ -89,7 +103,8 @@ async function listProducts({ limit, offset, search, category_id, sort = 'id', o
 
   const items = await db.query(selectSql, [...params, limit, offset]);
 
-  return { items, total };
+  const { out_count, low_count, inventory_value } = countRows[0];
+  return { items, total, stats: { out_count, low_count, inventory_value } };
 }
 
 /**
@@ -108,6 +123,7 @@ async function getProductById(id) {
       p.price,
       p.quantity,
       p.min_stock,
+      p.image_url,
       p.created_at
     FROM products p
     LEFT JOIN categories c ON p.category_id = c.id
@@ -169,47 +185,55 @@ async function countStockTransactionItemsByProductId(productId) {
  * @param {number} data.min_stock
  * @returns {Promise<Object>}
  */
-async function createProduct({ sku, name, category_id, price, min_stock }) {
-  const sql = `
-    INSERT INTO products (sku, name, category_id, price, quantity, min_stock)
-    VALUES (?, ?, ?, ?, 0, ?)
-  `;
-
-  const result = await db.query(sql, [sku, name, category_id, price, min_stock]);
+async function createProduct({ sku, name, category_id, price, min_stock, file }) {
+  const photo = file ? await images.save(file) : null;
+  let result;
+  try {
+    result = await db.query(
+      `INSERT INTO products (sku, name, category_id, price, quantity, min_stock, image_url, image_public_id)
+       VALUES (?, ?, ?, ?, 0, ?, ?, ?)`,
+      [sku, name, category_id, price, min_stock, photo?.url ?? null, photo?.key ?? null],
+    );
+  } catch (error) {
+    await images.discard(photo?.key);
+    throw error;
+  }
   return getProductById(result.insertId);
 }
 
-/**
- * Cập nhật thông tin sản phẩm (tuyệt đối không can thiệp quantity trực tiếp)
- * @param {number} id
- * @param {Object} data
- * @param {string} data.sku
- * @param {string} data.name
- * @param {number|null} data.category_id
- * @param {number} data.price
- * @param {number} data.min_stock
- * @returns {Promise<Object>}
- */
-async function updateProduct(id, { sku, name, category_id, price, min_stock }) {
-  const sql = `
-    UPDATE products
-    SET sku = ?, name = ?, category_id = ?, price = ?, min_stock = ?
-    WHERE id = ?
-  `;
+async function changeProduct(id, update, photo) {
+  let oldKey;
+  try {
+    oldKey = await db.withTransaction(async (conn) => {
+      const [[row]] = await conn.query('SELECT image_public_id FROM products WHERE id = ? FOR UPDATE', [id]);
+      if (!row) throw AppError.notFound('Không tìm thấy sản phẩm.');
+      if (!update) {
+        await conn.query('DELETE FROM products WHERE id = ?', [id]);
+      } else {
+        if (photo !== undefined) {
+          update.image_url = photo?.url ?? null;
+          update.image_public_id = photo?.key ?? null;
+        }
+        await conn.query('UPDATE products SET ? WHERE id = ?', [update, id]);
+      }
+      return row.image_public_id;
+    });
+  } catch (error) {
+    await images.discard(photo?.key);
+    throw error;
+  }
+  if (!update || photo !== undefined) await images.discard(oldKey);
+}
 
-  await db.query(sql, [sku, name, category_id, price, min_stock, id]);
+async function updateProduct(id, { sku, name, category_id, price, min_stock, file, removeImage }) {
+  const photo = file ? await images.save(file) : removeImage ? null : undefined;
+  await changeProduct(id, { sku, name, category_id, price, min_stock }, photo);
   return getProductById(id);
 }
 
-/**
- * Xóa sản phẩm theo ID
- * @param {number} id
- * @returns {Promise<boolean>}
- */
 async function deleteProduct(id) {
-  const sql = 'DELETE FROM products WHERE id = ?';
-  const result = await db.query(sql, [id]);
-  return result.affectedRows > 0;
+  await changeProduct(id, null);
+  return true;
 }
 
 module.exports = {

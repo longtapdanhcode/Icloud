@@ -684,7 +684,8 @@
         ]);
   
         await loadTransactions();
-  
+        const detail = new URLSearchParams(location.search).get('detail');
+        if (/^[1-9]\d*$/.test(detail)) await showTransactionDetail(Number(detail));
       } catch (error) {
         console.error('[StockTransactions]', error);
         showToast(getErrorMessage(error), 'error');

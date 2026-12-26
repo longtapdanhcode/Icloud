@@ -12,6 +12,7 @@ const router = Router();
 
 router.use(authenticate, authorize('ADMIN', 'STAFF'));
 
+router.get('/movements', dashboardController.getMovements);
 router.get('/summary', dashboardController.getSummary);
 router.get('/low-stock', dashboardController.getLowStock);
 
