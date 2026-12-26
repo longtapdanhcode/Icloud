@@ -50,7 +50,7 @@
             </div>
             <div>
               <div class="fw-bold text-white">Cloud Inventory</div>
-              <div style="font-size: 0.7rem; font-weight: 400; color: #cbd5e1;">Hệ thống Quản lý Kho</div>
+              <div style="font-size: 0.7rem; font-weight: 400; color: #cbd5e1;">Quản lý kho</div>
             </div>
           </a>
 
@@ -126,7 +126,7 @@
             <li class="menu-item">
               <a href="/health" target="_blank" rel="noopener noreferrer" class="menu-link">
                 <i class="bi bi-activity" aria-hidden="true"></i>
-                <span>Kiểm tra Health</span>
+                <span>Trạng thái hệ thống</span>
               </a>
             </li>
           </ul>
@@ -193,7 +193,7 @@
 
       // Xử lý sự kiện đăng xuất
       const handleLogout = () => {
-        if (confirm('Bạn có chắc chắn muốn đăng xuất không?')) {
+        if (confirm('Bạn muốn đăng xuất?')) {
           if (window.Api) {
             window.Api.clearToken();
           } else {

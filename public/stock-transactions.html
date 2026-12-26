@@ -24,12 +24,7 @@
     <!-- Giới thiệu -->
     <section class="mb-4">
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div>
-          <h1 class="h4 fw-bold mb-1">Quản lý nhập / xuất kho</h1>
-          <p class="text-muted mb-0">
-            Theo dõi giao dịch nhập kho, xuất kho và biến động tồn kho.
-          </p>
-        </div>
+        <h1 class="h5 fw-semibold mb-0">Nhập / Xuất kho</h1>
 
         <div class="d-flex gap-2">
           <button type="button" class="btn btn-success" id="btn-create-in">
@@ -54,7 +49,7 @@
             <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
           </div>
           <div class="stat-value" id="stat-total">--</div>
-          <div class="stat-footer">Số phiếu theo bộ lọc hiện tại</div>
+          <div class="stat-footer">Theo bộ lọc</div>
         </div>
       </div>
 
@@ -65,7 +60,7 @@
             <i class="bi bi-box-arrow-in-down" aria-hidden="true"></i>
           </div>
           <div class="stat-value text-success" id="stat-in">--</div>
-          <div class="stat-footer">Số phiếu nhập trên trang hiện tại</div>
+          <div class="stat-footer">Trên trang này</div>
         </div>
       </div>
 
@@ -76,7 +71,7 @@
             <i class="bi bi-box-arrow-up" aria-hidden="true"></i>
           </div>
           <div class="stat-value text-primary" id="stat-out">--</div>
-          <div class="stat-footer">Số phiếu xuất trên trang hiện tại</div>
+          <div class="stat-footer">Trên trang này</div>
         </div>
       </div>
     </section>
@@ -85,12 +80,7 @@
     <section class="card border-0 shadow-sm">
       <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-          <div>
-            <h2 class="h5 fw-bold mb-1">Lịch sử giao dịch kho</h2>
-            <p class="text-muted mb-0">
-              Tra cứu các phiếu nhập và xuất kho.
-            </p>
-          </div>
+          <h2 class="h6 fw-bold mb-0">Lịch sử nhập, xuất kho</h2>
 
           <button type="button" class="btn btn-outline-secondary" id="btn-refresh">
             <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
@@ -256,9 +246,7 @@
 
             <div class="alert alert-info mb-0">
               <i class="bi bi-info-circle me-1"></i>
-              <span id="transaction-hint">
-                Phiếu nhập sẽ làm tăng số lượng tồn kho.
-              </span>
+              <span id="transaction-hint"></span>
             </div>
           </form>
         </div>

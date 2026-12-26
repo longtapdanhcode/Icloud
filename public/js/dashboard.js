@@ -157,7 +157,7 @@
         : (lowStockData?.products || lowStockData?.items || []);
 
       if (!summary || typeof summary !== 'object') {
-        throw new Error('API summary không trả về dữ liệu hợp lệ.');
+        throw new Error('Chưa có số liệu kho. Hãy làm mới dữ liệu.');
       }
 
       renderSummary(summary);
@@ -166,7 +166,7 @@
       $('dashboardContent').classList.remove('d-none');
     } catch (error) {
       console.error('Không thể tải Dashboard:', error);
-      showAlert(error.message || 'Không thể tải dữ liệu Dashboard.');
+      showAlert(error.message || 'Không tải được số liệu kho. Hãy làm mới dữ liệu.');
     } finally {
       $('dashboardLoading').classList.add('d-none');
     }
@@ -175,7 +175,7 @@
   async function initDashboard() {
     try {
       if (!window.Api || !window.Layout) {
-        throw new Error('Thiếu Api hoặc Layout. Vui lòng kiểm tra các script dùng chung.');
+        throw new Error('Không mở được bảng điều khiển. Hãy tải lại trang.');
       }
 
       const user = await Api.requireLogin({ roles: ['ADMIN', 'STAFF'] });

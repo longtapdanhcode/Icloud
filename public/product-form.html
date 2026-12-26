@@ -22,11 +22,7 @@
 
         <div class="content-card">
           <div class="content-card-header">
-            <div>
-              <h1 class="h5 mb-1 fw-semibold text-dark" id="formTitle">Thêm sản phẩm mới</h1>
-              <p class="text-muted small mb-0" id="formSubtitle">Điền các thông tin chi tiết dưới đây để thêm mặt hàng
-                vào hệ thống kho</p>
-            </div>
+            <h1 class="h5 mb-0 fw-semibold text-dark" id="formTitle">Thêm sản phẩm mới</h1>
           </div>
 
           <!-- Loading State for Edit Mode Data Fetching -->
@@ -34,7 +30,7 @@
             <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
               <span class="visually-hidden">Đang tải dữ liệu sản phẩm...</span>
             </div>
-            <div class="mt-3 text-secondary fw-medium">Đang tải thông tin sản phẩm từ máy chủ...</div>
+            <div class="mt-3 text-secondary fw-medium">Đang tải sản phẩm...</div>
           </div>
 
           <div class="content-card-body" id="formContentBody">
@@ -43,29 +39,28 @@
                 <!-- SKU Field -->
                 <div class="col-md-6">
                   <label for="productSku" class="form-label">
-                    Mã SKU sản phẩm <span class="text-danger">*</span>
+                    Mã SKU <span class="text-danger">*</span>
                   </label>
                   <input type="text" class="form-control font-monospace" id="productSku"
-                    placeholder="Ví dụ: DU-004, BK-003" maxlength="50" required>
+                    placeholder="VD: DU-004" maxlength="50" aria-describedby="skuHelp skuError" required>
                   <div class="invalid-feedback" id="skuError">
-                    Mã SKU là bắt buộc và không được để trống.
+                    Nhập mã SKU.
                   </div>
-                  <div class="form-text" id="skuHelp">Mã định danh duy nhất (Unique SKU), từ 1 đến 50 ký tự.</div>
+                  <div class="form-text" id="skuHelp">Mã SKU không được trùng.</div>
                 </div>
 
                 <!-- Category Field -->
                 <div class="col-md-6">
                   <label for="productCategory" class="form-label">
-                    Danh mục sản phẩm
+                    Danh mục
                   </label>
-                  <select class="form-select" id="productCategory">
-                    <option value="">-- Chọn danh mục sản phẩm (Tùy chọn) --</option>
+                  <select class="form-select" id="productCategory" aria-describedby="categoryError">
+                    <option value="">Chọn danh mục (tùy chọn)</option>
                     <!-- Populated dynamically via GET /api/categories -->
                   </select>
                   <div class="invalid-feedback" id="categoryError">
-                    Danh mục đã chọn không hợp lệ hoặc không tồn tại.
+                    Hãy chọn danh mục khác.
                   </div>
-                  <div class="form-text">Thuộc tính khóa ngoại liên kết tới bảng <code>categories</code>.</div>
                 </div>
 
                 <!-- Product Name Field -->
@@ -74,68 +69,49 @@
                     Tên sản phẩm <span class="text-danger">*</span>
                   </label>
                   <input type="text" class="form-control" id="productName"
-                    placeholder="Ví dụ: Cà phê đen đóng lon 240ml" maxlength="150" required>
+                    placeholder="VD: Cà phê đen lon 240 ml" maxlength="150" aria-describedby="nameError" required>
                   <div class="invalid-feedback" id="nameError">
-                    Tên sản phẩm là bắt buộc và không được để trống.
+                    Nhập tên sản phẩm.
                   </div>
-                  <div class="form-text">Tên mô tả rõ ràng, từ 1 đến 150 ký tự.</div>
                 </div>
 
                 <!-- Price Field -->
                 <div class="col-md-6">
                   <label for="productPrice" class="form-label">
-                    Đơn giá bán lẻ (VNĐ) <span class="text-danger">*</span>
+                    Giá bán <span class="text-danger">*</span>
                   </label>
-                  <div class="input-group">
+                  <div class="input-group has-validation">
                     <input type="number" class="form-control text-end fw-semibold" id="productPrice" min="0" step="500"
-                      placeholder="0" required>
-                    <span class="input-group-text bg-light">VNĐ</span>
+                      placeholder="0" aria-describedby="priceUnit priceError" required>
+                    <span class="input-group-text bg-light" id="priceUnit">VNĐ</span>
+                    <div class="invalid-feedback" id="priceError">Nhập giá bán từ 0 đồng trở lên.</div>
                   </div>
-                  <div class="invalid-feedback" id="priceError">
-                    Giá sản phẩm phải là số không âm (&ge; 0).
-                  </div>
-                  <div class="form-text">Giá niêm yết bán lẻ, không được là số âm (&ge; 0).</div>
                 </div>
 
                 <!-- Min Stock Field -->
                 <div class="col-md-6">
                   <label for="productMinStock" class="form-label">
-                    Mức tồn tối thiểu (Cảnh báo) <span class="text-danger">*</span>
+                    Tồn kho tối thiểu <span class="text-danger">*</span>
                   </label>
-                  <input type="number" class="form-control text-center fw-semibold text-warning" id="productMinStock"
-                    min="0" step="1" value="10" required>
+                  <input type="number" class="form-control text-end fw-semibold" id="productMinStock"
+                    min="0" step="1" value="10" aria-describedby="minStockHelp minStockError" required>
                   <div class="invalid-feedback" id="minStockError">
-                    Mức tồn tối thiểu phải là số nguyên không âm (&ge; 0).
+                    Nhập số nguyên từ 0 trở lên.
                   </div>
-                  <div class="form-text">Mốc kích hoạt cảnh báo tồn thấp khi tồn kho &le; mốc này.</div>
+                  <div class="form-text" id="minStockHelp">Cảnh báo khi tồn kho bằng hoặc thấp hơn mức này.</div>
                 </div>
 
                 <!-- Quantity Field (Read-only / Protected by Architecture) -->
                 <div class="col-12">
                   <label for="productQuantity" class="form-label">
-                    Số lượng tồn kho hiện tại (Quản lý bởi phân hệ Kho)
+                    Tồn kho hiện tại
                   </label>
                   <div class="input-group">
                     <input type="number" class="form-control bg-light fw-bold text-center" id="productQuantity"
-                      value="0" readonly disabled>
+                      value="0" aria-describedby="quantityHelp" readonly disabled>
                     <span class="input-group-text bg-light"><i class="bi bi-lock-fill text-muted"></i></span>
                   </div>
-                  <div class="form-text text-primary">
-                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i><strong>Quy tắc nghiệp vụ:</strong> Số lượng tồn kho được quản
-                    lý và cập nhật thông qua phân hệ Quản lý Kho (Inventory) bằng phiếu Nhập/Xuất kho. Không
-                    cho phép chỉnh sửa trực tiếp qua API sản phẩm.
-                  </div>
-                </div>
-
-                <!-- Note on Permissions -->
-                <div class="col-12">
-                  <div class="alert alert-info small mb-0 d-flex align-items-center gap-2">
-                    <i class="bi bi-shield-check fs-5" aria-hidden="true"></i>
-                    <div>
-                      Theo quy ước phân quyền hệ thống, Quản trị viên (<strong>ADMIN</strong>) và Nhân viên
-                      (<strong>STAFF</strong>) đều có quyền thêm và chỉnh sửa thông tin sản phẩm.
-                    </div>
-                  </div>
+                  <div class="form-text" id="quantityHelp">Tạo phiếu nhập hoặc xuất kho để cập nhật số lượng.</div>
                 </div>
               </div>
 
@@ -144,7 +120,7 @@
               <!-- Form Action Buttons -->
               <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <a href="/products.html" class="btn btn-light px-3" id="cancelBtn">
-                  <i class="bi bi-arrow-left me-1"></i> Hủy bỏ & Quay lại
+                  Hủy
                 </a>
                 <div class="d-flex gap-2">
                   <button type="reset" class="btn btn-outline-secondary px-3" id="resetBtn">

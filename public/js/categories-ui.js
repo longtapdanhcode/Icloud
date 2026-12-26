@@ -176,14 +176,12 @@ function initCategoryListPage(currentUser) {
   const statTotalCat = document.getElementById('statTotalCategories');
   const statTotalProd = document.getElementById('statTotalCatProducts');
   const authRoleIndicator = document.getElementById('authRoleIndicator');
-  const authRoleDescription = document.getElementById('authRoleDescription');
   const tableBody = document.getElementById('categoryTableBody');
   const tableContainer = document.getElementById('categoryTableContainer');
   const loadingState = document.getElementById('categoryLoadingState');
   const errorState = document.getElementById('categoryErrorState');
   const errorMessage = document.getElementById('categoryErrorMessage');
   const emptyState = document.getElementById('categoryEmptyState');
-  const emptyMessage = document.getElementById('categoryEmptyMessage');
   const btnRetry = document.getElementById('btnRetryFetch');
   const addNewBtn = document.getElementById('addNewCategoryBtn');
   const addNewWrap = document.getElementById('addNewCategoryWrap');
@@ -208,13 +206,9 @@ function initCategoryListPage(currentUser) {
 
   // Hiển thị vai trò thực tế và kiểm soát hiển thị nút thêm theo quyền
   if (authRoleIndicator) {
-    authRoleIndicator.textContent = isAdmin ? 'Quản trị viên (ADMIN)' : 'Nhân viên (STAFF)';
+    authRoleIndicator.textContent = isAdmin ? 'Thêm, sửa, xóa' : 'Chỉ xem';
   }
-  if (authRoleDescription) {
-    authRoleDescription.innerHTML = isAdmin
-      ? '<i class="bi bi-shield-check" aria-hidden="true"></i> ADMIN toàn quyền thêm, sửa, xóa'
-      : '<i class="bi bi-eye" aria-hidden="true"></i> STAFF chỉ có quyền xem danh mục';
-  }
+  document.getElementById('categoryActionsHeader').hidden = !isAdmin;
   if (!isAdmin) {
     if (addNewBtn) addNewBtn.classList.add('d-none');
     if (addNewWrap) addNewWrap.classList.add('d-none');
@@ -257,7 +251,7 @@ function initCategoryListPage(currentUser) {
       if (errorState) {
         errorState.classList.remove('d-none');
         if (errorMessage) {
-          errorMessage.textContent = err.message || 'Không thể kết nối đến máy chủ MySQL qua Express API.';
+          errorMessage.textContent = err.message || 'Kiểm tra kết nối rồi thử lại.';
         }
       }
       if (statTotalCat) statTotalCat.textContent = '0';
@@ -319,7 +313,7 @@ function initCategoryListPage(currentUser) {
       if (tableContainer) tableContainer.classList.remove('d-none');
       tableBody.innerHTML = `
         <tr>
-          <td colspan="6" class="text-center py-5 text-secondary">
+          <td colspan="${isAdmin ? 6 : 5}" class="text-center py-5 text-secondary">
             <i class="bi bi-search fs-2 d-block mb-2 text-muted"></i>
             <div>Không tìm thấy danh mục nào phù hợp với từ khóa "<strong>${escapeHtml(query)}</strong>".</div>
             <button class="btn btn-sm btn-outline-secondary mt-2" id="btnResetSearch">
@@ -349,9 +343,8 @@ function initCategoryListPage(currentUser) {
       const productCount = Number(cat.product_count) || 0;
 
       // Nút thao tác theo quyền
-      let actionButtons = '';
-      if (userRole === 'ADMIN') {
-        actionButtons = `
+      const actionsCell = isAdmin ? `
+        <td class="text-end">
           <div class="btn-group btn-group-sm">
             <a href="/category-form.html?mode=edit&id=${cat.id}" class="btn-action-icon" title="Chỉnh sửa danh mục" aria-label="Chỉnh sửa danh mục ${escapedName}">
               <i class="bi bi-pencil" aria-hidden="true"></i>
@@ -360,14 +353,8 @@ function initCategoryListPage(currentUser) {
               <i class="bi bi-trash" aria-hidden="true"></i>
             </button>
           </div>
-        `;
-      } else {
-        actionButtons = `
-          <span class="badge bg-light text-secondary border" title="Tài khoản STAFF chỉ có quyền xem">
-            <i class="bi bi-eye" aria-hidden="true"></i> Chỉ xem
-          </span>
-        `;
-      }
+        </td>
+      ` : '';
 
       return `
         <tr>
@@ -386,9 +373,7 @@ function initCategoryListPage(currentUser) {
               <i class="bi bi-box-seam me-1" aria-hidden="true"></i>${productCount} sản phẩm
             </span>
           </td>
-          <td class="text-end">
-            ${actionButtons}
-          </td>
+          ${actionsCell}
         </tr>
       `;
     }).join('');
@@ -417,7 +402,7 @@ function initCategoryListPage(currentUser) {
     }
 
     if (deleteCatTargetName) {
-      deleteCatTargetName.textContent = `[ID: ${cat.id}] ${cat.name}`;
+      deleteCatTargetName.textContent = cat.name;
     }
 
     if (deleteCatWarningText) {
@@ -425,13 +410,13 @@ function initCategoryListPage(currentUser) {
         deleteCatWarningText.innerHTML = `
           <div class="alert alert-warning py-2 px-3 small mb-0 border-warning">
             <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
-            <strong>Cảnh báo ràng buộc:</strong> Danh mục này hiện đang có <strong>${cat.product_count}</strong> sản phẩm liên kết (khóa ngoại <code>products.category_id</code>). Khi gửi yêu cầu xóa, máy chủ sẽ chặn thao tác (409 IN_USE) để bảo toàn dữ liệu.
+            Hãy chuyển <strong>${cat.product_count} sản phẩm</strong> sang danh mục khác trước khi xóa.
           </div>
         `;
       } else {
         deleteCatWarningText.innerHTML = `
           <div class="text-muted small">
-            <i class="bi bi-info-circle me-1"></i> Danh mục này hiện chưa có sản phẩm nào liên kết. Có thể xóa an toàn.
+            Danh mục này chưa có sản phẩm.
           </div>
         `;
       }
@@ -487,7 +472,7 @@ function initCategoryListPage(currentUser) {
         if (modal) modal.hide();
       }
 
-      showToast(`Đã xóa danh mục "${pendingDeleteCategory.name}" thành công!`, true);
+      showToast(`Đã xóa danh mục "${pendingDeleteCategory.name}".`, true);
       pendingDeleteCategory = null;
 
       // Tải lại danh sách từ MySQL
@@ -542,7 +527,6 @@ function initCategoryFormPage(currentUser) {
   const descError = document.getElementById('descError');
   const descCharCount = document.getElementById('descCharCount');
   const formTitle = document.getElementById('catFormTitle');
-  const formSubtitle = document.getElementById('catFormSubtitle');
   const breadcrumbCurrent = document.getElementById('catBreadcrumbCurrent');
   const submitBtn = document.getElementById('catSubmitBtn');
   const submitSpinner = document.getElementById('catSubmitSpinner');
@@ -563,7 +547,7 @@ function initCategoryFormPage(currentUser) {
       formAlertContainer.innerHTML = `
         <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
           <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-          <div><strong>Quyền hạn hạn chế:</strong> Bạn đang đăng nhập với vai trò <strong>STAFF</strong>. Chỉ Quản trị viên (ADMIN) mới có quyền tạo mới hoặc cập nhật danh mục.</div>
+          <div>Chỉ quản trị viên mới có thể thêm hoặc sửa danh mục.</div>
         </div>
       `;
     }
@@ -627,13 +611,12 @@ function initCategoryFormPage(currentUser) {
       if (!categoryId || !/^[1-9]\d*$/.test(categoryId)) {
         if (formLoadingState) formLoadingState.classList.add('d-none');
         if (formContentBody) formContentBody.classList.add('d-none');
-        showFormAlert('danger', 'ID danh mục không hợp lệ hoặc thiếu tham số trên URL.');
+        showFormAlert('danger', 'Hãy chọn danh mục cần sửa từ danh sách.');
         return;
       }
 
       // Đặt tiêu đề tạm thời
       if (formTitle) formTitle.textContent = 'Chỉnh sửa danh mục';
-      if (formSubtitle) formSubtitle.textContent = `Mã danh mục: CAT-${String(categoryId).padStart(3, '0')}`;
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Chỉnh sửa danh mục';
       if (submitText) submitText.textContent = 'Cập nhật danh mục';
       if (submitIcon) submitIcon.className = 'bi bi-check-lg me-1';
@@ -652,22 +635,18 @@ function initCategoryFormPage(currentUser) {
         updateCharCount();
 
         if (formTitle) formTitle.textContent = `Chỉnh sửa danh mục: ${cat.name}`;
-        if (formSubtitle) {
-          formSubtitle.textContent = `Mã danh mục: CAT-${String(cat.id).padStart(3, '0')} • Số sản phẩm liên kết: ${cat.product_count || 0}`;
-        }
 
         if (formLoadingState) formLoadingState.classList.add('d-none');
         if (formContentBody) formContentBody.classList.remove('d-none');
       } catch (err) {
         console.error('Lỗi khi tải thông tin danh mục:', err);
         if (formLoadingState) formLoadingState.classList.add('d-none');
-        showFormAlert('danger', err.message || `Không thể tìm thấy danh mục với ID #${categoryId}.`);
+        showFormAlert('danger', err.message || 'Không tìm thấy danh mục này.');
         if (formContentBody) formContentBody.classList.add('d-none');
       }
     } else {
       // Chế độ Create
       if (formTitle) formTitle.textContent = 'Thêm danh mục mới';
-      if (formSubtitle) formSubtitle.textContent = 'Nhập tên và thông tin phân loại mặt hàng trong hệ thống kho';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Thêm danh mục mới';
       if (submitText) submitText.textContent = 'Lưu danh mục';
       if (submitIcon) submitIcon.className = 'bi bi-floppy me-1';
@@ -736,7 +715,7 @@ function initCategoryFormPage(currentUser) {
 
       // Nếu role không phải ADMIN thì chặn
       if (userRole !== 'ADMIN') {
-        showFormAlert('warning', 'Tài khoản STAFF chỉ có quyền xem, không được thêm hoặc cập nhật danh mục.');
+        showFormAlert('warning', 'Bạn chỉ có quyền xem danh mục.');
         return;
       }
 
@@ -753,7 +732,7 @@ function initCategoryFormPage(currentUser) {
 
       if (!nameVal) {
         if (nameInput) nameInput.classList.add('is-invalid');
-        if (nameError) nameError.textContent = 'Tên danh mục là bắt buộc và không được để trống.';
+        if (nameError) nameError.textContent = 'Nhập tên danh mục.';
         hasError = true;
       } else if (nameVal.length > 100) {
         if (nameInput) nameInput.classList.add('is-invalid');
@@ -787,12 +766,10 @@ function initCategoryFormPage(currentUser) {
       try {
         if (mode === 'edit') {
           await CategoryApi.update(categoryId, payload);
-          showToast(`Cập nhật danh mục "${nameVal}" thành công!`, true);
-          showFormAlert('success', `Cập nhật danh mục "${nameVal}" thành công! Đang chuyển hướng về trang danh sách...`);
+          showToast(`Đã cập nhật danh mục "${nameVal}".`, true);
         } else {
           await CategoryApi.create(payload);
-          showToast(`Thêm mới danh mục "${nameVal}" thành công!`, true);
-          showFormAlert('success', `Tạo danh mục "${nameVal}" thành công! Đang chuyển hướng về trang danh sách...`);
+          showToast(`Đã thêm danh mục "${nameVal}".`, true);
         }
 
         // Tự động chuyển hướng về trang categories.html sau 1.2s
@@ -806,8 +783,7 @@ function initCategoryFormPage(currentUser) {
         // Xử lý lỗi 409 Trùng tên danh mục
         if (err.status === 409 || err.code === 'DUPLICATE_ENTRY') {
           if (nameInput) nameInput.classList.add('is-invalid');
-          if (nameError) nameError.textContent = err.message || `Tên danh mục '${nameVal}' đã tồn tại trong hệ thống.`;
-          showFormAlert('danger', err.message || `Tên danh mục '${nameVal}' đã tồn tại. Vui lòng chọn tên khác.`);
+          if (nameError) nameError.textContent = 'Tên danh mục đã tồn tại. Hãy chọn tên khác.';
           if (nameInput) nameInput.focus();
           return;
         }
@@ -825,7 +801,7 @@ function initCategoryFormPage(currentUser) {
         }
 
         // Lỗi 500 hoặc mất kết nối mạng
-        showFormAlert('danger', err.message || 'Lỗi hệ thống hoặc mất kết nối mạng đến máy chủ. Vui lòng thử lại sau.');
+        showFormAlert('danger', err.message || 'Không thể lưu danh mục. Hãy thử lại.');
       }
     });
   }

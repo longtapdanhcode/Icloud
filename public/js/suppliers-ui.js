@@ -150,7 +150,7 @@ const SupplierApi = {
     let searchTimer = null;
     let requestController = null;
   
-    roleLabel.textContent = currentUser.role;
+    roleLabel.textContent = isAdmin ? 'Thêm, sửa, xóa' : 'Chỉ xem';
   
     // STAFF không được thao tác CRUD.
     if (!isAdmin) {
@@ -192,7 +192,7 @@ const SupplierApi = {
   
     function getErrorMessage(error) {
       if (error.code === 'NETWORK_ERROR') {
-        return 'Không thể kết nối máy chủ. Vui lòng kiểm tra Backend.';
+        return 'Không thể kết nối. Kiểm tra mạng rồi thử lại.';
       }
   
       if (error.status === 403) {
@@ -204,7 +204,7 @@ const SupplierApi = {
       }
   
       if (error.status === 409) {
-        return error.message || 'Dữ liệu đang được sử dụng hoặc bị xung đột.';
+        return error.message || 'Nhà cung cấp này đang được sử dụng.';
       }
   
       return error.message || 'Đã xảy ra lỗi. Vui lòng thử lại.';
@@ -287,7 +287,7 @@ const SupplierApi = {
       const end = Math.min(currentPage * currentLimit, totalRecords);
   
       paginationSummary.textContent =
-        `Hiển thị ${start} - ${end} trong tổng số ${totalRecords} nhà cung cấp`;
+        `${start} - ${end} trong ${totalRecords} nhà cung cấp`;
   
       paginationNav.innerHTML = '';
       paginationContainer.classList.remove('d-none');
@@ -471,10 +471,10 @@ const SupplierApi = {
       try {
         if (id) {
           await SupplierApi.update(id, data);
-          showSupplierToast('Cập nhật nhà cung cấp thành công!');
+          showSupplierToast('Đã cập nhật nhà cung cấp.');
         } else {
           await SupplierApi.create(data);
-          showSupplierToast('Thêm nhà cung cấp thành công!');
+          showSupplierToast('Đã thêm nhà cung cấp.');
           currentPage = 1;
         }
   
@@ -514,7 +514,7 @@ const SupplierApi = {
         await SupplierApi.delete(pendingDeleteSupplier.id);
   
         deleteModal.hide();
-        showSupplierToast('Xóa nhà cung cấp thành công!');
+        showSupplierToast('Đã xóa nhà cung cấp.');
   
         pendingDeleteSupplier = null;
         await loadSuppliers();
@@ -609,4 +609,3 @@ const SupplierApi = {
     // Initial load.
     loadSuppliers();
   }
-  

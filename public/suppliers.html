@@ -27,29 +27,26 @@
             <i class="bi bi-truck text-secondary fs-5"></i>
           </div>
           <div class="stat-value" id="statTotalSuppliers">0</div>
-          <div class="stat-footer">Tổng số bản ghi trong hệ thống</div>
         </div>
       </div>
 
       <div class="col-sm-6 col-xl-4">
         <div class="stat-card">
           <div class="stat-header">
-            <span class="stat-title">Đang hiển thị</span>
+            <span class="stat-title">Trên trang này</span>
             <i class="bi bi-list-ul text-secondary fs-5"></i>
           </div>
           <div class="stat-value" id="statVisibleSuppliers">0</div>
-          <div class="stat-footer">Số nhà cung cấp trên trang hiện tại</div>
         </div>
       </div>
 
       <div class="col-sm-6 col-xl-4">
         <div class="stat-card">
           <div class="stat-header">
-            <span class="stat-title">Vai trò hiện tại</span>
+            <span class="stat-title">Quyền của bạn</span>
             <i class="bi bi-shield-check text-secondary fs-5"></i>
           </div>
-          <div class="stat-value fs-4" id="currentUserRole">...</div>
-          <div class="stat-footer">Quyền thao tác được kiểm soát bởi máy chủ</div>
+          <div class="stat-value fs-5" id="currentUserRole">...</div>
         </div>
       </div>
     </div>
@@ -59,12 +56,7 @@
 
       <div class="card-header bg-white border-0 p-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div>
-            <h2 class="h5 fw-bold mb-1">Danh sách nhà cung cấp</h2>
-            <p class="text-muted small mb-0">
-              Tra cứu và quản lý thông tin nhà cung cấp.
-            </p>
-          </div>
+          <h2 class="h6 fw-bold mb-0">Danh sách nhà cung cấp</h2>
 
           <button class="btn btn-primary" id="btnAddSupplier" type="button">
             <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Thêm nhà cung cấp
@@ -94,10 +86,10 @@
           </div>
 
           <div class="col-md-4 col-lg-3">
-            <select class="form-select" id="limitSelect">
-              <option value="10">10 bản ghi / trang</option>
-              <option value="20">20 bản ghi / trang</option>
-              <option value="50">50 bản ghi / trang</option>
+            <select class="form-select" id="limitSelect" aria-label="Số nhà cung cấp mỗi trang">
+              <option value="10">10 / trang</option>
+              <option value="20">20 / trang</option>
+              <option value="50">50 / trang</option>
             </select>
           </div>
 
@@ -174,7 +166,6 @@
         <div class="modal-header border-0 pb-0">
           <div>
             <h5 class="modal-title fw-bold" id="supplierModalTitle">Thêm nhà cung cấp</h5>
-            <p class="text-muted small mb-0">Nhập thông tin nhà cung cấp.</p>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
@@ -193,10 +184,8 @@
                 class="form-control"
                 id="supplierName"
                 maxlength="150"
-                placeholder="Nhập tên nhà cung cấp"
                 required
               >
-              <div class="form-text">Tối đa 150 ký tự.</div>
             </div>
 
             <div class="mb-3">
@@ -206,7 +195,6 @@
                 class="form-control"
                 id="supplierPhone"
                 maxlength="20"
-                placeholder="Nhập số điện thoại"
               >
             </div>
 
@@ -228,7 +216,6 @@
                 id="supplierAddress"
                 rows="3"
                 maxlength="255"
-                placeholder="Nhập địa chỉ nhà cung cấp"
               ></textarea>
             </div>
 
@@ -262,11 +249,11 @@
         </div>
 
         <div class="modal-body">
-          Bạn có chắc chắn muốn xóa nhà cung cấp
+          Xóa nhà cung cấp
           <strong id="deleteSupplierTargetName"></strong>?
           <div class="alert alert-warning small mt-3 mb-0">
             <i class="bi bi-exclamation-triangle me-1"></i>
-            Nếu nhà cung cấp đã được sử dụng trong phiếu nhập kho, máy chủ có thể từ chối thao tác xóa.
+            Không thể xóa nhà cung cấp đã có trong phiếu nhập kho.
           </div>
           <div class="alert alert-danger small mt-3 mb-0 d-none" id="deleteSupplierError"></div>
         </div>

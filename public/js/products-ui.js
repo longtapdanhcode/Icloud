@@ -265,7 +265,7 @@ function initProductListPage(currentUser) {
         statCategoryCount.textContent = categories.length;
       }
       if (categoryFilter) {
-        let optionsHtml = '<option value="">-- Tất cả danh mục --</option>';
+        let optionsHtml = '<option value="">Tất cả danh mục</option>';
         categories.forEach(cat => {
           optionsHtml += `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`;
         });
@@ -348,7 +348,7 @@ function initProductListPage(currentUser) {
       if (errorState) {
         errorState.classList.remove('d-none');
         if (errorMessage) {
-          errorMessage.textContent = err.message || 'Không thể kết nối đến máy chủ MySQL qua Express API.';
+          errorMessage.textContent = err.message || 'Kiểm tra kết nối rồi thử lại.';
         }
       }
       if (resultCount) resultCount.textContent = '0';
@@ -613,7 +613,7 @@ function initProductListPage(currentUser) {
         if (modal) modal.hide();
       }
 
-      showToast(`Đã xóa sản phẩm "${pendingDeleteProduct.name}" (${pendingDeleteProduct.sku}) thành công!`, true);
+      showToast(`Đã xóa sản phẩm ${pendingDeleteProduct.sku}.`, true);
       pendingDeleteProduct = null;
 
       // Tải lại danh sách
@@ -759,11 +759,8 @@ function initProductFormPage() {
   const skuError = document.getElementById('skuError');
   const categoryError = document.getElementById('categoryError');
   const nameError = document.getElementById('nameError');
-  const priceError = document.getElementById('priceError');
-  const minStockError = document.getElementById('minStockError');
 
   const formTitle = document.getElementById('formTitle');
-  const formSubtitle = document.getElementById('formSubtitle');
   const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
   const submitBtn = document.getElementById('submitBtn');
   const submitSpinner = document.getElementById('submitSpinner');
@@ -799,11 +796,9 @@ function initProductFormPage() {
     if (!categorySelect) return;
     try {
       const categories = await CategoryApi.list();
-      let html = '<option value="">-- Chọn danh mục sản phẩm (Tùy chọn) --</option>';
       categories.forEach(cat => {
-        html += `<option value="${cat.id}">${escapeHtml(cat.name)}</option>`;
+        categorySelect.add(new Option(cat.name, cat.id));
       });
-      categorySelect.innerHTML = html;
     } catch (err) {
       console.warn('Không thể tải danh sách danh mục cho form:', err);
     }
@@ -819,13 +814,12 @@ function initProductFormPage() {
       if (!productId || !/^[1-9]\d*$/.test(productId)) {
         if (formLoadingState) formLoadingState.classList.add('d-none');
         if (formContentBody) formContentBody.classList.add('d-none');
-        showFormAlert('danger', 'ID sản phẩm không hợp lệ hoặc thiếu tham số trên URL.');
+        showFormAlert('danger', 'Hãy chọn sản phẩm cần sửa từ danh sách.');
         return;
       }
 
       // Đặt tiêu đề
       if (formTitle) formTitle.textContent = 'Chỉnh sửa sản phẩm';
-      if (formSubtitle) formSubtitle.textContent = `Đang tải thông tin sản phẩm #${productId}...`;
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Chỉnh sửa sản phẩm';
       if (submitText) submitText.textContent = 'Cập nhật sản phẩm';
       if (submitIcon) submitIcon.className = 'bi bi-check-lg me-1';
@@ -847,22 +841,18 @@ function initProductFormPage() {
         if (qtyInput) qtyInput.value = prod.quantity !== undefined ? prod.quantity : 0;
 
         if (formTitle) formTitle.textContent = `Chỉnh sửa sản phẩm: ${prod.name}`;
-        if (formSubtitle) {
-          formSubtitle.textContent = `Mã SKU: ${prod.sku} • Tồn kho hiện tại: ${prod.quantity} (${prod.category_name || 'Chưa phân loại'})`;
-        }
 
         if (formLoadingState) formLoadingState.classList.add('d-none');
         if (formContentBody) formContentBody.classList.remove('d-none');
       } catch (err) {
         console.error('Lỗi khi tải thông tin sản phẩm:', err);
         if (formLoadingState) formLoadingState.classList.add('d-none');
-        showFormAlert('danger', err.message || `Không tìm thấy sản phẩm với ID #${productId}.`);
+        showFormAlert('danger', err.message || 'Không tìm thấy sản phẩm này.');
         if (formContentBody) formContentBody.classList.add('d-none');
       }
     } else {
       // Chế độ Create
       if (formTitle) formTitle.textContent = 'Thêm sản phẩm mới';
-      if (formSubtitle) formSubtitle.textContent = 'Điền các thông tin chi tiết dưới đây để thêm mặt hàng vào hệ thống kho';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Thêm sản phẩm mới';
       if (submitText) submitText.textContent = 'Lưu sản phẩm';
       if (submitIcon) submitIcon.className = 'bi bi-floppy me-1';
@@ -953,7 +943,7 @@ function initProductFormPage() {
       // 1. Validate SKU
       if (!skuVal) {
         if (skuInput) skuInput.classList.add('is-invalid');
-        if (skuError) skuError.textContent = 'Mã SKU là bắt buộc và không được để trống.';
+        if (skuError) skuError.textContent = 'Nhập mã SKU.';
         hasError = true;
       } else if (skuVal.length > 50) {
         if (skuInput) skuInput.classList.add('is-invalid');
@@ -964,7 +954,7 @@ function initProductFormPage() {
       // 2. Validate Name
       if (!nameVal) {
         if (nameInput) nameInput.classList.add('is-invalid');
-        if (nameError) nameError.textContent = 'Tên sản phẩm là bắt buộc và không được để trống.';
+        if (nameError) nameError.textContent = 'Nhập tên sản phẩm.';
         hasError = true;
       } else if (nameVal.length > 150) {
         if (nameInput) nameInput.classList.add('is-invalid');
@@ -976,7 +966,6 @@ function initProductFormPage() {
       const priceVal = Number(priceRaw);
       if (priceRaw === '' || isNaN(priceVal) || priceVal < 0) {
         if (priceInput) priceInput.classList.add('is-invalid');
-        if (priceError) priceError.textContent = 'Giá sản phẩm phải là số hợp lệ không âm (≥ 0).';
         hasError = true;
       }
 
@@ -984,7 +973,6 @@ function initProductFormPage() {
       const minStockVal = Number(minStockRaw);
       if (minStockRaw === '' || isNaN(minStockVal) || !Number.isInteger(minStockVal) || minStockVal < 0) {
         if (minStockInput) minStockInput.classList.add('is-invalid');
-        if (minStockError) minStockError.textContent = 'Mức tồn tối thiểu phải là số nguyên không âm (≥ 0).';
         hasError = true;
       }
 
@@ -1009,12 +997,10 @@ function initProductFormPage() {
       try {
         if (mode === 'edit') {
           await ProductApi.update(productId, payload);
-          showToast(`Cập nhật sản phẩm "${nameVal}" (${skuVal}) thành công!`, true);
-          showFormAlert('success', `Cập nhật sản phẩm "${nameVal}" thành công! Đang chuyển hướng về danh sách...`);
+          showToast(`Đã cập nhật sản phẩm ${skuVal}.`, true);
         } else {
           await ProductApi.create(payload);
-          showToast(`Thêm mới sản phẩm "${nameVal}" (${skuVal}) thành công!`, true);
-          showFormAlert('success', `Tạo sản phẩm "${nameVal}" thành công! Đang chuyển hướng về danh sách...`);
+          showToast(`Đã thêm sản phẩm ${skuVal}.`, true);
         }
 
         // Chuyển hướng sau 1.2s
@@ -1028,8 +1014,7 @@ function initProductFormPage() {
         // Xử lý lỗi 409 Trùng SKU
         if (err.status === 409 || err.code === 'DUPLICATE_ENTRY') {
           if (skuInput) skuInput.classList.add('is-invalid');
-          if (skuError) skuError.textContent = err.message || `Mã SKU '${skuVal}' đã tồn tại trong hệ thống.`;
-          showFormAlert('danger', err.message || `Mã SKU '${skuVal}' đã tồn tại. Vui lòng chọn mã SKU khác.`);
+          if (skuError) skuError.textContent = 'Mã SKU đã tồn tại. Hãy chọn mã khác.';
           if (skuInput) skuInput.focus();
           return;
         }
@@ -1040,7 +1025,7 @@ function initProductFormPage() {
             if (categorySelect) categorySelect.classList.add('is-invalid');
             if (categoryError) categoryError.textContent = err.message;
           }
-          showFormAlert('danger', err.message || 'Không tìm thấy dữ liệu tham chiếu.');
+          showFormAlert('danger', err.message || 'Không tìm thấy sản phẩm hoặc danh mục.');
           return;
         }
 
@@ -1051,7 +1036,7 @@ function initProductFormPage() {
         }
 
         // Lỗi 500 hoặc mất kết nối mạng
-        showFormAlert('danger', err.message || 'Lỗi hệ thống hoặc mất kết nối mạng đến máy chủ. Vui lòng thử lại sau.');
+        showFormAlert('danger', err.message || 'Không thể lưu sản phẩm. Hãy thử lại.');
       }
     });
   }

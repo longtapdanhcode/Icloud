@@ -514,6 +514,10 @@ body {
   margin-bottom: 0.35rem;
 }
 
+.is-invalid ~ .invalid-feedback + .form-text {
+  display: none;
+}
+
 .form-control, .form-select {
   border: 1px solid var(--slate-300);
   border-radius: var(--radius-md);

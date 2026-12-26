@@ -22,7 +22,6 @@
                     <div class="stat-header"><span class="stat-title">Tổng nhân viên</span><i class="bi bi-people"></i>
                     </div>
                     <div class="stat-value" id="staffTotal">--</div>
-                    <div class="stat-footer">Tài khoản STAFF</div>
                 </div>
             </div>
             <div class="col-6 col-xl-3">
@@ -30,7 +29,6 @@
                     <div class="stat-header"><span class="stat-title">Đang hoạt động</span><i
                             class="bi bi-person-check text-success"></i></div>
                     <div class="stat-value text-success" id="staffActive">--</div>
-                    <div class="stat-footer">Có thể đăng nhập</div>
                 </div>
             </div>
             <div class="col-6 col-xl-3">
@@ -38,7 +36,6 @@
                     <div class="stat-header"><span class="stat-title">Đã khóa</span><i
                             class="bi bi-person-lock text-danger"></i></div>
                     <div class="stat-value text-danger" id="staffLocked">--</div>
-                    <div class="stat-footer">Không thể đăng nhập</div>
                 </div>
             </div>
             <div class="col-6 col-xl-3">
@@ -46,17 +43,13 @@
                     <div class="stat-header"><span class="stat-title">Mới trong tháng</span><i
                             class="bi bi-person-plus text-primary"></i></div>
                     <div class="stat-value text-primary" id="staffNewThisMonth">--</div>
-                    <div class="stat-footer">Tài khoản mới tạo</div>
                 </div>
             </div>
         </section>
 
         <section class="content-card mb-4">
             <div class="content-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h2 class="h6 mb-1 fw-bold">Danh sách nhân viên</h2>
-                    <p class="small text-muted mb-0">Tìm kiếm, lọc và quản lý tài khoản nhân viên.</p>
-                </div>
+                <h2 class="h6 mb-0 fw-bold">Danh sách nhân viên</h2>
                 <button class="btn btn-primary-modern btn-sm" id="openCreateStaffBtn" data-bs-toggle="modal"
                     data-bs-target="#staffModal"><i class="bi bi-person-plus me-1"></i>Thêm nhân viên</button>
             </div>
@@ -146,11 +139,9 @@
                         </div>
                         <div class="mb-2" id="staffPasswordGroup"><label for="staffPassword" class="form-label">Mật khẩu
                                 *</label><input id="staffPassword" class="form-control" type="password" minlength="8"
-                                autocomplete="new-password">
+                                autocomplete="new-password" placeholder="Ít nhất 8 ký tự">
                             <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự.</div>
                         </div>
-                        <div class="form-text" id="staffFormHint">Tài khoản được tạo với vai trò STAFF. Mật khẩu được mã
-                            hóa ở backend.</div>
                     </div>
                     <div class="modal-footer"><button type="button" class="btn btn-light btn-sm"
                             data-bs-dismiss="modal">Hủy</button><button type="submit"
@@ -188,7 +179,7 @@
                         <div class="small text-muted mb-3" id="resetPasswordUser"></div>
                         <div class="alert alert-danger py-2 small d-none" id="resetPasswordAlert"></div><label
                             for="newStaffPassword" class="form-label">Mật khẩu mới *</label><input id="newStaffPassword"
-                            type="password" class="form-control" minlength="8" required autocomplete="new-password">
+                            type="password" class="form-control" minlength="8" required autocomplete="new-password" placeholder="Ít nhất 8 ký tự">
                         <div class="invalid-feedback">Mật khẩu phải có ít nhất 8 ký tự.</div>
                     </div>
                     <div class="modal-footer"><button type="button" class="btn btn-light btn-sm"

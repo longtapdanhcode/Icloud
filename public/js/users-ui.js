@@ -192,8 +192,6 @@
     $("staffFormSubmitText").textContent = "Tạo tài khoản";
     $("staffPasswordGroup").classList.remove("d-none");
     $("staffPassword").required = true;
-    $("staffFormHint").textContent =
-      "Tài khoản được tạo với vai trò STAFF. Mật khẩu tối thiểu 8 ký tự.";
     $("staffFormAlert").classList.add("d-none");
   }
   async function openEdit(id) {
@@ -209,8 +207,6 @@
       $("staffEmail").value = u.email || "";
       $("staffPasswordGroup").classList.add("d-none");
       $("staffPassword").required = false;
-      $("staffFormHint").textContent =
-        "Cập nhật họ tên và email. Vai trò STAFF do backend quản lý.";
       $("staffFormAlert").classList.add("d-none");
       bootstrap.Modal.getOrCreateInstance($("staffModal")).show();
     } catch (e) {
@@ -257,7 +253,7 @@
       });
       bootstrap.Modal.getOrCreateInstance($("staffModal")).hide();
       toast(
-        id ? "Cập nhật nhân viên thành công." : "Tạo nhân viên thành công.",
+        id ? "Đã cập nhật nhân viên." : "Đã tạo tài khoản nhân viên.",
       );
       await Promise.all([loadUsers(), loadStats()]);
     } catch (e) {
@@ -304,7 +300,7 @@
         body: { password: p.value },
       });
       bootstrap.Modal.getOrCreateInstance($("resetPasswordModal")).hide();
-      toast("Đặt lại mật khẩu thành công.");
+      toast("Đã đặt lại mật khẩu.");
     } catch (e) {
       $("resetPasswordAlert").textContent =
         e.message || "Không thể đặt lại mật khẩu.";
@@ -316,7 +312,7 @@
   async function changeStatus(id, status, name) {
     const next = status === "LOCKED" ? "ACTIVE" : "LOCKED",
       verb = next === "LOCKED" ? "khóa" : "mở khóa";
-    if (!confirm(`Bạn có chắc chắn muốn ${verb} tài khoản "${name}"?`)) return;
+    if (!confirm(`Bạn muốn ${verb} tài khoản "${name}"?`)) return;
     try {
       await request(`${BASE}/${id}/status`, {
         method: "PATCH",
