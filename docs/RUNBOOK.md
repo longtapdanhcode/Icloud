@@ -5,12 +5,12 @@ Hướng dẫn xử lý các việc vận hành thường gặp với bản prod
 | Thành phần | Ở đâu |
 |---|---|
 | Web app | Render, service `cloud-inventory`, https://cloud-inventory-ruyb.onrender.com |
-| Database | Aiven MySQL 8, service `mysql-icloud-icloud`, database `defaultdb` |
+| Database | Railway MySQL 8.4, project `Icloud`, service `MySQL`, schema `inventory` |
 | Code, CI, smoke test | GitHub `longtapdanhcode/Icloud`, tab **Actions** |
 | Giữ app không tắt, báo khi app chết | UptimeRobot, monitor HTTP(s) gọi `/health` 5 phút một lần, gửi email cho Long |
 | Secret | Render → Environment (`DATABASE_URL`, `DB_CA_CERT`, `JWT_SECRET`), GitHub → Settings → Secrets (`SMOKE_EMAIL`, `SMOKE_PASSWORD`) |
 
-Người phụ trách: Long (Người 4). Quyền admin trên Render, Aiven và GitHub hiện chỉ có Long.
+Người phụ trách: Long (Người 4). Quyền admin trên Render, Railway và GitHub hiện chỉ có Long.
 
 ## Kiểm tra nhanh hệ thống
 
@@ -71,7 +71,7 @@ Render → service → **Logs**. Ở production mỗi request là một dòng JS
 
 Khi người dùng báo lỗi 500: response lỗi có `error.requestId`, header `X-Request-Id` cũng có mã này. Xin mã đó rồi dán vào ô lọc để thấy đúng dòng lỗi.
 
-Log MySQL và metrics DB: Aiven → service → **Logs** / **Metrics**.
+Railway → **MySQL → Deployments → View logs** hiển thị log khởi động. Tab **Metrics** hiển thị mức dùng tài nguyên.
 
 ## Backup và restore
 
@@ -96,8 +96,8 @@ Khi nào backup: trước demo, trước nghiệm thu, trước khi merge PR có
 
 ### `/health` trả `"db":"down"` (HTTP 503)
 
-1. Aiven → service: trạng thái phải là **Running**. Nếu **Powered off** (gói Free tự tắt khi lâu không dùng), bấm **Power on**, chờ 2–5 phút.
-2. Đúng là Running mà vẫn down: kiểm tra `DATABASE_URL` trong Render → Environment có khớp **Service URI** trên Aiven không (Aiven đổi mật khẩu thì URI cũng đổi).
+1. Mở Railway → **MySQL → Deployments → View logs**, kiểm tra instance đã sẵn sàng nhận kết nối và có lỗi khởi động hay không. Kiểm tra **Usage** nếu service dừng.
+2. Nếu MySQL đã sẵn sàng, đối chiếu host và cổng TCP Proxy, schema `inventory` và tài khoản DB trong `DATABASE_URL` ở Render → **Environment**.
 3. Log có `HANDSHAKE_SSL_ERROR`: `DB_CA_CERT` sai hoặc thiếu dòng `-----BEGIN/END CERTIFICATE-----`.
 
 ### Smoke test báo lỗi
@@ -107,7 +107,7 @@ Mở lần chạy lỗi trong GitHub → Actions, xem dòng ✖:
 | Dòng lỗi | Nguyên nhân thường gặp | Xử lý |
 |---|---|---|
 | `App không phản hồi /health sau 3 phút` | App khởi động quá lâu hoặc Render gặp sự cố | Chạy lại workflow. Lỗi lặp lại thì làm theo mục "App không phản hồi" |
-| `/health` có `db: down` | Aiven tắt | Mục "`/health` trả db down" |
+| `/health` có `db: down` | App mất kết nối MySQL | Mục "`/health` trả db down" |
 | `POST /api/auth/login` | Mật khẩu STAFF đã bị đổi, hoặc tài khoản bị khóa | Đặt lại mật khẩu qua trang Nhân viên (ADMIN), rồi cập nhật secret `SMOKE_PASSWORD` |
 | `429` | Quá 10 lần đăng nhập trong 15 phút từ cùng IP | Chờ 15 phút |
 
@@ -118,19 +118,19 @@ Giới hạn 10 lần đăng nhập mỗi 15 phút cho một IP. Chờ hết 15 
 ### Quên mật khẩu
 
 - **STAFF:** ADMIN vào trang **Nhân viên** → đặt lại mật khẩu. Nếu đó là tài khoản smoke test thì cập nhật luôn `SMOKE_PASSWORD` (`gh secret set SMOKE_PASSWORD`).
-- **ADMIN:** không có chức năng tự đặt lại. Người có Service URI của Aiven tạo mã băm bcrypt mới trên máy mình rồi cập nhật cột `password_hash` của tài khoản ADMIN. Không gửi mật khẩu hay URI qua chat.
+- **ADMIN:** không có chức năng tự đặt lại. Người quản trị MySQL tạo mã băm bcrypt mới trên máy mình rồi cập nhật cột `password_hash` của tài khoản ADMIN. Không gửi mật khẩu hay URI qua chat.
 
 ### Lộ secret
 
 1. Đổi ngay giá trị bị lộ:
-   - Mật khẩu DB: Aiven → service → **Users** → reset mật khẩu `avnadmin`, rồi cập nhật `DATABASE_URL` trên Render.
+   - Mật khẩu DB: dùng tài khoản quản trị MySQL để đổi mật khẩu `inventory_app`, rồi cập nhật `DATABASE_URL` trên Render. Biến khởi tạo của image MySQL chỉ có hiệu lực khi volume còn trống.
    - `JWT_SECRET`: Render → Environment → tạo giá trị ngẫu nhiên mới. Mọi người dùng sẽ phải đăng nhập lại.
    - Mật khẩu tài khoản app: đặt lại qua trang Nhân viên.
 2. Nếu secret đã bị commit: đổi giá trị là đủ, không cần viết lại lịch sử Git. Báo cả nhóm.
 
-### Aiven thông báo sắp tắt service
+### Railway sắp hết hạn mức
 
-Gói Free tự tắt service khi lâu không dùng và gửi email báo trước. Khi nhận email: chạy `npm run db:backup` ngay, sau đó mở web dùng thử vài thao tác để có hoạt động. Nếu service đã tắt, bật lại bằng **Power on**.
+Xem **Usage** của workspace và dung lượng volume MySQL. Nếu DB còn truy cập được, tạo bản sao lưu bằng `npm run db:backup`. Khi cần dựng lại DB, khôi phục bản sao vào schema mới rồi chuyển kết nối theo [hướng dẫn khôi phục](BACKUP_RESTORE.md).
 
 ## Trước buổi demo hoặc nghiệm thu
 

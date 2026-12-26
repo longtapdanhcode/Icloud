@@ -1,33 +1,22 @@
-# Triển khai lên Render + Aiven MySQL
+# Triển khai Render và Railway MySQL
 
-Render không có MySQL, nên dùng:
-- **Render** (gói Free): chạy Node.js/Express, domain công khai, deploy tự động từ GitHub.
-- **Aiven** (gói Free): MySQL 8, có backup tự động, metrics và log.
+Render chạy ứng dụng Node.js/Express. Railway chạy MySQL 8.4 và lưu dữ liệu trên volume riêng.
 
-## Bước 1: Tạo MySQL trên Aiven
+## Bước 1. Chuẩn bị MySQL trên Railway
 
-1. Đăng ký https://console.aiven.io (đăng nhập bằng GitHub được).
-2. **Create service → MySQL → Free plan**. Chọn vùng gần Render nhất (ví dụ châu Á/Singapore nếu có).
-3. Chờ trạng thái **Running** (khoảng 2–5 phút).
-4. Trong trang **Overview** của service, lấy 2 thứ:
-   - **Service URI**: dạng `mysql://avnadmin:<password>@<host>.aivencloud.com:<port>/defaultdb?ssl-mode=REQUIRED`
-   - **CA certificate**: bấm **Download** để lấy file `ca.pem`.
+1. Tạo service từ image Docker `mysql:8.4`. Gắn volume `mysql-data` tại `/var/lib/mysql`.
+2. Tạo schema `inventory` và tài khoản ứng dụng chỉ có quyền trên schema này. Giữ tài khoản root cho thao tác quản trị nội bộ.
+3. Cấu hình chứng chỉ và khóa TLS trên MySQL, bật `require_secure_transport=ON`, rồi kiểm tra service khởi động thành công. Render cần nội dung PEM của CA ký chứng chỉ này.
+4. Trong **Settings → Networking**, dùng [TCP Proxy](https://docs.railway.com/networking/tcp-proxy) cho cổng nội bộ 3306. Lấy hostname và cổng công khai từ Railway.
 
-Không lưu URI hoặc `ca.pem` vào repo. `.gitignore` đã chặn `.env`, đừng tạo file khác chứa chúng.
+URL kết nối có dạng `mysql://<user>:<password>@<proxy-host>:<proxy-port>/inventory?ssl-mode=REQUIRED`. Đặt URL và CA trong biến môi trường của Render. Nếu mật khẩu có ký tự đặc biệt, mã hóa phần mật khẩu theo chuẩn URL.
 
-## Bước 2: Tạo bảng và dữ liệu mẫu (chạy một lần, từ máy bạn)
+## Bước 2. Chuẩn bị dữ liệu
 
-```bash
-export DATABASE_URL='<Service URI của Aiven>'
-export DB_CA_CERT="$(cat ~/Downloads/ca.pem)"
-npm run db:migrate
-SEED_ADMIN_PASSWORD='<mật khẩu admin mạnh>' SEED_STAFF_PASSWORD='<mật khẩu staff mạnh>' npm run db:seed
-unset DATABASE_URL DB_CA_CERT
-```
+- Nếu đã có dữ liệu, khôi phục bản sao lưu vào schema đích theo [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
+- Với môi trường mới cần dữ liệu mẫu, chạy `npm run db:migrate` rồi `npm run db:seed` với `DATABASE_URL` và `DB_CA_CERT` của môi trường đó. Khi seed production, đặt `SEED_ADMIN_PASSWORD` và `SEED_STAFF_PASSWORD` trước khi chạy.
 
-Kết quả mong đợi: `[migrate] done, 6 tables` và `[seed] done: { users: 2, ... }`.
-
-## Bước 3: Tạo web service trên Render
+## Bước 3. Cấu hình web service trên Render
 
 1. Đăng ký https://dashboard.render.com bằng GitHub, cấp quyền cho repo `longtapdanhcode/Icloud`.
 2. **New → Blueprint**, chọn repo `Icloud`. Render đọc `render.yaml` và tạo service `cloud-inventory`:
@@ -39,7 +28,7 @@ Kết quả mong đợi: `[migrate] done, 6 tables` và `[seed] done: { users: 2
 
    | Biến | Giá trị |
    |---|---|
-   | `DATABASE_URL` | Service URI của Aiven |
+   | `DATABASE_URL` | URL MySQL qua TCP Proxy của Railway |
    | `DB_CA_CERT` | Toàn bộ nội dung `ca.pem`, gồm cả dòng `-----BEGIN/END CERTIFICATE-----` |
 
 4. **Apply**, chờ deploy xong. Domain có dạng `https://cloud-inventory-xxxx.onrender.com`.
@@ -56,10 +45,10 @@ PR → GitHub Actions chạy test → merge `main` → CI xanh → Render build 
 | Việc | Ở đâu |
 |---|---|
 | Log app | Render → service → **Logs** |
-| CPU/RAM, số request | Render → service → **Metrics** |
+| Băng thông và sự kiện deploy | Render → service → **Metrics** / **Events** |
 | Rollback | Render → **Events** → chọn deploy cũ → **Rollback** |
-| Metrics và log MySQL | Aiven → service → **Metrics** / **Logs** |
-| Backup MySQL | `npm run db:backup`, xem [BACKUP_RESTORE.md](BACKUP_RESTORE.md). Gói Free của Aiven không có restore trên dashboard |
+| Metrics và log MySQL | Railway → **MySQL → Metrics** hoặc **Deployments → View logs** |
+| Backup MySQL | `npm run db:backup`, xem [BACKUP_RESTORE.md](BACKUP_RESTORE.md). Kiểm tra lịch sao lưu trong Railway → **Backups** |
 | Smoke test | GitHub → Actions → **Smoke test (production)** → Run workflow, hoặc `BASE_URL=<domain> npm run smoke` |
 
 ### Đọc log
@@ -92,7 +81,7 @@ Workflow này **không chạy khi push**. Render chỉ deploy khi mọi check c�
 
 ## Giới hạn gói Free cần biết
 
-Render tắt app sau 15 phút không có request, lần mở sau chờ 1–3 phút. Aiven Free có thể tắt DB khi lâu không dùng. Chi tiết và cách xử lý: [LIMITS.md](LIMITS.md).
+Render tắt app sau 15 phút không có request, lần mở sau chờ 1–3 phút. Railway Free áp dụng hạn mức tài nguyên theo workspace. Chi tiết và cách xử lý: [LIMITS.md](LIMITS.md).
 
 ## Xử lý sự cố
 
@@ -101,7 +90,7 @@ Xem thêm [RUNBOOK.md](RUNBOOK.md).
 
 | Triệu chứng | Nguyên nhân thường gặp |
 |---|---|
-| `/health` trả `"db":"down"` | Sai `DATABASE_URL`, hoặc service Aiven đang tắt |
+| `/health` trả `"db":"down"` | Sai `DATABASE_URL` hoặc MySQL trên Railway chưa sẵn sàng |
 | Log có `HANDSHAKE_SSL_ERROR` | `DB_CA_CERT` sai hoặc thiếu dòng BEGIN/END |
 | Log có `SSL enabled without DB_CA_CERT` | Chưa đặt `DB_CA_CERT`: vẫn chạy nhưng không xác minh server, nên bổ sung |
 | Deploy treo ở health check | App không kết nối được DB: xem Logs |

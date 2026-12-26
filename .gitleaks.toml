@@ -2,7 +2,7 @@
 [extend]
 useDefault = true
 
-# Chuỗi kết nối DB có mật khẩu, ví dụ Service URI của Aiven
+# Chuỗi kết nối DB có mật khẩu, ví dụ URL kết nối MySQL trên Railway
 [[rules]]
 id = "database-url-with-password"
 description = "Database connection string with embedded password"

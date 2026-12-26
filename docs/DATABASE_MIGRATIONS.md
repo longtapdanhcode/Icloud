@@ -33,13 +33,13 @@ npm test
 # 4. Commit file migration cùng code dùng đến nó, mở PR
 ```
 
-Sau khi PR được merge, Render tự chạy migration khi deploy. Không cần ai vào Aiven chạy tay.
+Sau khi PR được merge, Render tự chạy migration khi deploy. Railway lưu schema đã cập nhật vào volume MySQL.
 
 ## Quy tắc bắt buộc
 
 1. **Không sửa file migration đã merge vào `main`.** File đó đã chạy trên production. Nếu sửa, `db:migrate` sẽ dừng với lỗi *"File migration đã chạy nhưng bị sửa nội dung"* và **deploy sẽ thất bại**. Muốn đổi gì thì tạo file mới.
    - Trên nhánh của mình, **trước khi merge**, thì sửa thoải mái. Nếu đã chạy file đó trên máy thì chạy `npm run db:reset` để làm lại từ đầu.
-2. **Bảng mới phải có `PRIMARY KEY`.** Aiven MySQL bắt buộc điều này. Thiếu khóa chính thì migration lỗi trên production dù máy bạn vẫn chạy được.
+2. **Bảng mới phải có `PRIMARY KEY`.** Dùng khóa chính để định danh từng bản ghi và hỗ trợ đối chiếu dữ liệu sau khi khôi phục.
 3. **Mỗi file một thay đổi nhỏ.** MySQL tự commit lệnh `ALTER`/`CREATE`, nên nếu file có 3 lệnh mà lệnh thứ 3 lỗi thì 2 lệnh đầu vẫn đã chạy. File càng nhỏ càng dễ sửa.
 4. **Không xóa cột/bảng đang có dữ liệu** (`DROP COLUMN`, `DROP TABLE`) khi chưa thống nhất với cả nhóm và chưa có backup.
 5. **Thêm cột `NOT NULL` vào bảng đã có dữ liệu thì ghi rõ `DEFAULT`.** Nếu thiếu, MySQL không báo lỗi mà âm thầm điền chuỗi rỗng `''` hoặc `0` vào mọi dòng cũ (ví dụ đơn vị tính bị trống), và lỗi chỉ lộ ra khi dùng.
