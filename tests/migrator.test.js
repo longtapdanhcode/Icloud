@@ -105,6 +105,23 @@ test('chỉ đổi xuống dòng Windows (CRLF) không bị coi là sửa', asyn
   assert.deepEqual(await migrator.migrate(conn, { dir, table: TABLE, log: silent }), []);
 });
 
+test('bản sửa chú thích giữ checksum cũ, thay đổi SQL vẫn bị từ chối', async () => {
+  const file = '20261102135937_add_status_to_users.sql';
+  const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'migrations', file), 'utf8');
+  write(file, sql);
+  await migrator.getStatus(conn, { dir, table: TABLE });
+  await conn.query(`INSERT INTO ${TABLE} (version, name, checksum) VALUES (?, ?, ?)`, [
+    '20261102135937',
+    'add_status_to_users',
+    '5550c21b28fb3b3352a90aaed51a00b1f269a231323a69c291d65605cec1464b',
+  ]);
+
+  assert.deepEqual(await migrator.migrate(conn, { dir, table: TABLE, log: silent }), []);
+
+  write(file, sql.replace("DEFAULT 'ACTIVE'", "DEFAULT 'LOCKED'"));
+  await assert.rejects(migrator.migrate(conn, { dir, table: TABLE, log: silent }), /bị sửa nội dung/);
+});
+
 test('migration lỗi: báo tên file, không ghi là đã chạy, sửa xong chạy lại được', async () => {
   write('20260101000001_bad.sql', 'CREATE TABLE zz_test_a (id INT PRIMARY KEY); SELEC 1;');
   await assert.rejects(migrator.migrate(conn, { dir, table: TABLE, log: silent }), /20260101000001_bad\.sql lỗi/);

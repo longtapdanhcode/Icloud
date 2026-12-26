@@ -2,22 +2,22 @@
 
 Toàn bộ hạ tầng dùng gói miễn phí, **chi phí hiện tại: 0 đồng**. Tài liệu này ghi các giới hạn của từng gói, mức dự án đang dùng, và việc cần làm khi chạm giới hạn.
 
-Số liệu giới hạn lấy từ tài liệu chính thức của Render, Aiven và GitHub ngày 12/11/2026. Các nhà cung cấp có thể đổi chính sách, nên kiểm tra lại trên dashboard trước khi nộp báo cáo.
+Giới hạn gói lấy từ tài liệu Render, Railway và GitHub. Các số đo tháng 11 bên dưới là dữ liệu lịch sử. Các nhà cung cấp có thể đổi chính sách, nên kiểm tra lại trên dashboard trước khi nộp báo cáo.
 
 ## Tổng quan
 
 | Dịch vụ | Gói | Dùng cho | Chi phí |
 |---|---|---|---|
 | Render | Free (Hobby workspace) | Chạy web app Node.js, HTTPS, auto-deploy | 0 |
-| Aiven | Free, MySQL 8 | Database production | 0 |
+| Railway | Free, MySQL 8.4 | Database production | 0 trong hạn mức Free |
 | GitHub | Free, repo public | Code, PR, CI (Actions), secret scanning | 0 |
 
 ## Render (web app)
 
 | Giới hạn | Gói Free | Dự án đang dùng | Đánh giá |
 |---|---|---|---|
-| Giờ chạy | 750 giờ/tháng cho mỗi workspace | 1 service, tối đa khoảng 720 giờ/tháng nếu chạy liên tục | Đủ, nếu workspace không có service Free nào khác |
-| Tắt khi rảnh | Sau 15 phút không có request | App tắt phần lớn thời gian trong ngày | Gây chậm lần mở đầu (xem dưới) |
+| Giờ chạy | 750 giờ/tháng cho mỗi workspace | Production và hai service thử từng chạy trong cùng workspace | Cộng giờ của mọi service Free đang chạy |
+| Tắt khi rảnh | Sau 15 phút không có request | Có thể xảy ra với service thử ít có truy cập | Gây chậm lần mở đầu (xem dưới) |
 | Khởi động lại | Render ghi khoảng 1 phút | Đo thực tế: 1–3 phút (11/11: khoảng 2.5 phút) | **Rủi ro cho demo** |
 | Số instance | 1, không scale | 1 | Đủ cho quy mô cửa hàng nhỏ |
 | Ổ đĩa | Tạm thời, mất khi restart hoặc redeploy | Không ghi file, mọi dữ liệu nằm trong MySQL | Không ảnh hưởng |
@@ -33,23 +33,19 @@ Số liệu giới hạn lấy từ tài liệu chính thức của Render, Aive
 
 **Xử lý việc khởi động chậm:**
 - Trước demo hoặc nghiệm thu: mở `/health` trước 5 phút, chờ thấy `"db":"up"`.
-- Từ 12/11/2026 đã bật UptimeRobot (gói Free) gọi `/health` 5 phút một lần để app không tắt. App chạy liên tục tốn khoảng 720 giờ/tháng, vẫn trong hạn mức 750 giờ. UptimeRobot còn gửi email cho Người 4 khi app không phản hồi.
+- Từ 12/11/2026 đã bật UptimeRobot (gói Free) gọi `/health` 5 phút một lần để app không tắt. Một service chạy liên tục dùng khoảng 720 giờ trong tháng 30 ngày. Các service thử dùng chung hạn mức. UptimeRobot còn gửi email cho Người 4 khi app không phản hồi.
 - Lâu dài: gói Starter của Render không tắt khi rảnh (có phí, kiểm tra giá trên render.com/pricing).
 
-## Aiven (MySQL)
+## Railway MySQL
 
-| Giới hạn | Gói Free | Dự án đang dùng | Đánh giá |
-|---|---|---|---|
-| CPU / RAM | 1 CPU, 1 GB RAM, 1 node | — | Đủ |
-| Ổ đĩa | 1 GB (giảm từ 5 GB từ 15/05/2025) | Bản backup nén 2.8 KB, dữ liệu chỉ vài trăm KB | Còn rất nhiều |
-| Tắt khi rảnh | Tự tắt nếu lâu không dùng, báo trước qua email | Chưa bị tắt lần nào | Bật lại bằng **Power on** |
-| Backup, fork, restore trên dashboard | Không có trên gói Free | — | Nhóm tự backup bằng `mysqldump` (xem [BACKUP_RESTORE.md](BACKUP_RESTORE.md)) |
-| Vùng, nhà cung cấp cloud | Không chọn được | — | Độ trễ DB phụ thuộc vùng Aiven chọn |
+| Hạng mục | Gói Free | Icloud |
+|---|---|---|
+| Tài nguyên | Tối đa 1 vCPU và 0,5 GB RAM mỗi service | Một MySQL 8.4 phục vụ production và các schema thử nghiệm |
+| Lưu trữ | Một volume 0,5 GB | Volume `mysql-data` gắn tại `/var/lib/mysql` |
+| Mức dùng | Hạn mức tài nguyên tính theo workspace | Xem **Usage** trên Railway. MySQL có thể dừng khi dùng hết hạn mức |
+| Theo dõi | Log triển khai và metrics | **MySQL → Deployments → View logs**, **Metrics** và **Backups** |
 
-**Rủi ro quan trọng:** Aiven đã **ngừng cho tạo service MySQL miễn phí mới**. Service hiện có vẫn chạy bình thường. Nhưng nếu service bị xóa hoặc mất, sẽ không tạo lại được MySQL Free. Phương án dự phòng:
-1. Luôn có bản backup mới nhất ở máy cá nhân và Google Drive riêng.
-2. Nếu mất service: tạo MySQL gói Developer của Aiven (khoảng 5 USD/tháng, không tự tắt), restore bản backup bằng `npm run db:restore -- <file> --allow-remote`, đổi `DATABASE_URL` trên Render.
-3. Không bấm **Delete service** trên Aiven, kể cả khi dự án kết thúc, nếu còn cần chạy lại demo.
+Giữ bản sao MySQL bên ngoài volume để có thể khôi phục sang một service mới. Xem [BACKUP_RESTORE.md](BACKUP_RESTORE.md).
 
 ## GitHub
 
@@ -79,7 +75,6 @@ Lưu ý: GitHub tự tắt workflow chạy theo lịch (smoke test hằng ngày)
 
 - Render Free: https://render.com/docs/free
 - Render Maintenance Mode (chỉ gói trả phí): https://render.com/docs/maintenance-mode
-- Aiven free plan: https://aiven.io/docs/platform/concepts/free-plan
-- Aiven ngừng MySQL miễn phí: https://aiven.io/free-mysql-database-retired
-- Aiven giảm dung lượng gói Free còn 1 GB: https://aiven.io/changelog/6ad6c429-6c1c-4418-abfb-2ca82f927414
+- Railway Free: https://docs.railway.com/pricing/free-plan
+- Railway TCP Proxy: https://docs.railway.com/networking/tcp-proxy
 - GitHub Actions billing: https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions

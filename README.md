@@ -1,8 +1,8 @@
 # Cloud Inventory
 
-Hệ thống quản lý sản phẩm và tồn kho cho cửa hàng/doanh nghiệp nhỏ, triển khai trên Render (web) và Aiven (MySQL).
+Hệ thống quản lý sản phẩm và tồn kho cho cửa hàng/doanh nghiệp nhỏ, triển khai trên Render (web) và Railway (MySQL 8.4).
 
-**Stack:** Node.js 22+ • Express 5 • MySQL 8 • Bootstrap • Render + Aiven MySQL • GitHub Actions
+**Stack:** Node.js 22+ • Express 5 • MySQL 8 • Bootstrap • Render + Railway MySQL • GitHub Actions
 
 **Production:** https://cloud-inventory-ruyb.onrender.com (kiểm tra trạng thái: [`/health`](https://cloud-inventory-ruyb.onrender.com/health)). Lần mở đầu có thể chờ 1–3 phút vì gói Free của Render tắt app khi không có ai dùng.
 
@@ -14,7 +14,7 @@ flowchart LR
   subgraph render[Render, gói Free]
     app[Node.js / Express<br/>API + trang tĩnh public/]
   end
-  app -- TLS --> db[(Aiven MySQL 8)]
+  app -- TLS --> db[(Railway MySQL 8.4)]
   dev[Lập trình viên] -- Pull Request --> gh[GitHub]
   gh -- "CI: test + gitleaks" --> gh
   gh -- "merge main, CI xanh: auto-deploy" --> render
@@ -110,7 +110,7 @@ Mỗi người chỉ làm trong thư mục module của mình. Router đã đư�
 |---|---|
 | [docs/API_CONVENTIONS.md](docs/API_CONVENTIONS.md) | Quy ước API, mã lỗi, phân trang |
 | [docs/DATABASE_MIGRATIONS.md](docs/DATABASE_MIGRATIONS.md) | Cách thay đổi schema |
-| [docs/RENDER_SETUP.md](docs/RENDER_SETUP.md) | Triển khai Render + Aiven, CI/CD, log, bảo mật |
+| [docs/RENDER_SETUP.md](docs/RENDER_SETUP.md) | Triển khai Render + Railway, CI/CD, log, bảo mật |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Vận hành: deploy, rollback, xem log, xử lý sự cố |
 | [docs/BACKUP_RESTORE.md](docs/BACKUP_RESTORE.md) | Sao lưu, khôi phục và biên bản restore thử |
 | [docs/LIMITS.md](docs/LIMITS.md) | Giới hạn, chi phí gói Free và số liệu hiệu năng |

@@ -6,6 +6,9 @@ const path = require('path');
 
 const FILE_PATTERN = /^(\d{14})_([a-z0-9_]+)\.sql$/;
 const LOCK_NAME = 'cloud_inventory_migrate';
+const STATUS_MIGRATION = '20261102135937_add_status_to_users.sql';
+const STATUS_ORIGINAL_CHECKSUM = '5550c21b28fb3b3352a90aaed51a00b1f269a231323a69c291d65605cec1464b';
+const STATUS_COMMENT_REVISION_CHECKSUM = 'a64665c233181a6511ca80fd832a12966ab0505694733436e9c7e408cf2ee9e6';
 
 // Bỏ khác biệt xuống dòng Windows/Unix để checksum giống nhau trên mọi máy
 function normalize(sql) {
@@ -24,7 +27,12 @@ function loadMigrations(dir) {
       throw new Error(`Tên file migration không hợp lệ: ${file} (đúng dạng: YYYYMMDDHHMMSS_ten_thay_doi.sql)`);
     }
     const sql = fs.readFileSync(path.join(dir, file), 'utf8');
-    return { version: match[1], name: match[2], file, sql, checksum: checksum(sql) };
+    const digest = checksum(sql);
+    // Bản chỉ sửa chú thích giữ checksum đã lưu cho đúng một file và nội dung.
+    const recordedChecksum = file === STATUS_MIGRATION && digest === STATUS_COMMENT_REVISION_CHECKSUM
+      ? STATUS_ORIGINAL_CHECKSUM
+      : digest;
+    return { version: match[1], name: match[2], file, sql, checksum: recordedChecksum };
   });
 }
 
@@ -144,7 +152,7 @@ function createMigrationFile(dir, rawName, date = new Date()) {
 --
 -- Quy tắc:
 --  * Mỗi file một thay đổi nhỏ. Đã merge vào main thì KHÔNG sửa file này nữa, muốn sửa thì tạo file mới.
---  * Bảng mới phải có PRIMARY KEY (Aiven MySQL bắt buộc).
+--  * Bảng mới phải có PRIMARY KEY.
 --  * Không xóa cột/bảng đang có dữ liệu nếu chưa thống nhất với cả nhóm.
 --
 -- Ví dụ:

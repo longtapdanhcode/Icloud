@@ -2,15 +2,15 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { parseDatabaseUrl, isLocal } = require('../scripts/lib/dockerMysql');
 
-test('parseDatabaseUrl đọc URL kiểu Aiven, giải mã ký tự đặc biệt trong mật khẩu', () => {
+test('parseDatabaseUrl đọc URL MySQL qua TCP Proxy, giải mã ký tự đặc biệt trong mật khẩu', () => {
   // URL giả để thử giải mã %40, %2F; không phải secret thật
-  const conn = parseDatabaseUrl('mysql://avnadmin:p%40ss%2Fw0rd@mysql-abc.aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED'); // gitleaks:allow
+  const conn = parseDatabaseUrl('mysql://inventory_app:p%40ss%2Fw0rd@mysql.proxy.example.com:12345/inventory?ssl-mode=REQUIRED'); // gitleaks:allow
   assert.deepEqual(conn, {
-    host: 'mysql-abc.aivencloud.com',
+    host: 'mysql.proxy.example.com',
     port: 12345,
-    user: 'avnadmin',
+    user: 'inventory_app',
     password: 'p@ss/w0rd',
-    database: 'defaultdb',
+    database: 'inventory',
     sslMode: 'REQUIRED',
   });
   assert.equal(isLocal(conn), false);

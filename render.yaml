@@ -1,5 +1,5 @@
 # Render Blueprint — Dashboard → New → Blueprint → chọn repo này
-# MySQL không chạy trên Render mà dùng Aiven (xem docs/RENDER_SETUP.md)
+# MySQL chạy trên Railway. Xem docs/RENDER_SETUP.md.
 services:
   - type: web
     name: cloud-inventory

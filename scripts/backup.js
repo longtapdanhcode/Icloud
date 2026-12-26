@@ -1,6 +1,6 @@
 // Sao lưu MySQL ra file .sql.gz trong thư mục backups/ (đã có trong .gitignore).
 //   npm run db:backup                                   # DB trong DATABASE_URL (local)
-//   BACKUP_DATABASE_URL='<Aiven Service URI>' npm run db:backup
+//   BACKUP_DATABASE_URL='<Railway MySQL URL>' npm run db:backup
 // Cần Docker: mysqldump chạy trong container mysql:8.4. Xem docs/BACKUP_RESTORE.md.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -28,7 +28,7 @@ async function main() {
 
   const dump = runClient('mysqldump', conn, [
     '--single-transaction', // ảnh chụp nhất quán, không khóa bảng (InnoDB)
-    '--set-gtid-purged=OFF', // Aiven bật GTID; bỏ để restore được vào DB khác
+    '--set-gtid-purged=OFF', // Bỏ thông tin GTID để khôi phục vào DB khác
     '--no-tablespaces', // không cần quyền PROCESS
     '--routines',
     '--triggers',

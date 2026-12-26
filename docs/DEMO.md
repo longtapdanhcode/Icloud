@@ -41,7 +41,7 @@ Thời lượng khoảng 15 phút: 10 phút nghiệp vụ trên web, 5 phút ph�
 
 | # | Nội dung | Mở ở đâu |
 |---|---|---|
-| 1 | Kiến trúc: trình duyệt → Render (Node.js/Express, HTTPS) → Aiven MySQL qua TLS. Secret chỉ nằm trong biến môi trường | Sơ đồ trong README |
+| 1 | Kiến trúc: trình duyệt → Render (Node.js/Express, HTTPS) → Railway MySQL 8.4 qua TCP Proxy và TLS. Secret chỉ nằm trong biến môi trường | Sơ đồ trong README |
 | 2 | Health check: `version` là commit đang chạy, `db: up` | `/health` |
 | 3 | CI/CD: mỗi PR chạy test với MySQL thật và quét secret (gitleaks). Merge vào `main`, CI xanh thì Render tự deploy | GitHub → Actions, một PR đã merge |
 | 4 | Smoke test production chạy mỗi sáng: 13 kiểm tra gồm đăng nhập, các API chính, phân quyền STAFF | GitHub → Actions → Smoke test |
@@ -55,7 +55,7 @@ Thời lượng khoảng 15 phút: 10 phút nghiệp vụ trên web, 5 phút ph�
 | Sự cố | Xử lý |
 |---|---|
 | Trang quay mãi không lên | App đang khởi động lại, chờ thêm 1–2 phút. Trong lúc chờ, chuyển sang trình bày Phần 2 bằng GitHub |
-| `/health` báo `db: down` | Aiven đang tắt: Aiven → **Power on**, chờ 2–5 phút ([RUNBOOK.md](RUNBOOK.md)) |
+| `/health` báo `db: down` | Kiểm tra Railway → **MySQL → Deployments / View logs** rồi đối chiếu cấu hình kết nối trên Render ([RUNBOOK.md](RUNBOOK.md)) |
 | Đăng nhập báo quá nhiều lần thử | Đã nhập sai quá 10 lần trong 15 phút. Dùng tài khoản còn lại, hoặc dùng mạng khác (4G) |
 | Một trang báo lỗi | Mở Render → Logs, tìm `requestId` hiện trên thông báo lỗi. Có thể dùng chính việc này để demo cách tra log |
 
