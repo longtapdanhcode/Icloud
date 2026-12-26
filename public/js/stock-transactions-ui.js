@@ -270,8 +270,8 @@
       $('supplier-field').classList.toggle('d-none', !isIn);
   
       $('transaction-hint').textContent = isIn
-        ? 'Phiếu nhập sẽ làm tăng số lượng tồn kho.'
-        : 'Phiếu xuất sẽ làm giảm số lượng tồn kho. Không thể xuất vượt quá số lượng hiện có.';
+        ? 'Lưu phiếu để cộng số lượng vào kho.'
+        : 'Không thể xuất quá số lượng tồn kho.';
   
       $('transaction-items-body').innerHTML = '';
   
@@ -458,8 +458,8 @@
   
         showToast(
           payload.type === 'IN'
-            ? 'Tạo phiếu nhập kho thành công!'
-            : 'Tạo phiếu xuất kho thành công!'
+            ? 'Đã tạo phiếu nhập kho.'
+            : 'Đã tạo phiếu xuất kho.'
         );
   
         // Tải lại sản phẩm để cập nhật số lượng tồn kho hiển thị.
@@ -693,4 +693,3 @@
   
     document.addEventListener('DOMContentLoaded', init);
   })();
-  

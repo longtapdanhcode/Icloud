@@ -88,7 +88,7 @@
         const errObj = {
           status: 0,
           code: 'NETWORK_ERROR',
-          message: 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc dịch vụ MySQL/Backend.',
+          message: 'Không thể kết nối. Kiểm tra mạng rồi thử lại.',
         };
         throw errObj;
       }
@@ -120,7 +120,7 @@
         const errObj = {
           status: response.status,
           code: errorInfo.code || json.code || 'REQUEST_FAILED',
-          message: errorInfo.message || json.message || `Lỗi HTTP ${response.status}`,
+          message: errorInfo.message || json.message || 'Không thể hoàn tất thao tác. Hãy thử lại.',
           details: errorInfo.details || json.details || null,
         };
         throw errObj;
@@ -152,7 +152,7 @@
 
         if (Array.isArray(options.roles) && options.roles.length > 0) {
           if (!options.roles.includes(user.role)) {
-            alert(`Bạn không có quyền truy cập trang này (Yêu cầu: ${options.roles.join(', ')}).`);
+            alert('Bạn không có quyền truy cập trang này.');
             window.location.href = '/';
             throw new Error('Không đủ quyền truy cập');
           }

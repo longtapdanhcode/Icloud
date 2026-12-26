@@ -16,10 +16,7 @@
 
   <main class="page-content dashboard-page">
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-      <div>
-        <h1 class="h4 fw-bold mb-1">Tổng quan kho hàng</h1>
-        <p class="text-secondary mb-0">Theo dõi tình hình sản phẩm và giao dịch trong kho.</p>
-      </div>
+      <h1 class="h5 fw-semibold mb-0">Tổng quan kho hàng</h1>
       <button id="btnRefreshDashboard" type="button" class="btn btn-outline-primary btn-sm">
         <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Làm mới dữ liệu
       </button>
@@ -29,7 +26,7 @@
 
     <div id="dashboardLoading" class="text-center py-5">
       <div class="spinner-border text-primary" role="status"></div>
-      <div class="text-secondary mt-3">Đang tải dữ liệu Dashboard...</div>
+      <div class="text-secondary mt-3">Đang tải số liệu kho...</div>
     </div>
 
     <div id="dashboardContent" class="d-none">
@@ -68,10 +65,7 @@
         <div class="col-lg-7">
           <article class="dashboard-panel h-100">
             <div class="dashboard-panel-heading">
-              <div>
-                <h2 class="h6 fw-bold mb-1">Thống kê giao dịch</h2>
-                <p class="small text-secondary mb-0">So sánh số lượt nhập kho và xuất kho.</p>
-              </div>
+              <h2 class="h6 fw-bold mb-0">Số phiếu nhập và xuất kho</h2>
             </div>
             <div class="dashboard-chart-wrap">
               <canvas id="transactionChart" aria-label="Biểu đồ giao dịch nhập và xuất kho"></canvas>
@@ -81,10 +75,7 @@
         <div class="col-lg-5">
           <article class="dashboard-panel h-100">
             <div class="dashboard-panel-heading">
-              <div>
-                <h2 class="h6 fw-bold mb-1">Chi tiết giao dịch</h2>
-                <p class="small text-secondary mb-0">Số lượng giao dịch theo loại.</p>
-              </div>
+              <h2 class="h6 fw-bold mb-0">Giao dịch và tồn kho</h2>
             </div>
             <div class="dashboard-transaction-row">
               <span><i class="bi bi-box-arrow-in-down text-success me-2"></i>Nhập kho</span>
@@ -106,14 +97,14 @@
         <div class="dashboard-panel-heading flex-wrap">
           <div>
             <h2 class="h6 fw-bold mb-1">Cảnh báo tồn kho thấp</h2>
-            <p class="small text-secondary mb-0">Sản phẩm có số lượng tồn nhỏ hơn hoặc bằng mức tồn tối thiểu.</p>
+            <p class="small text-secondary mb-0">Tồn kho bằng hoặc thấp hơn mức tối thiểu.</p>
           </div>
           <span class="badge text-bg-warning" id="lowStockBadge">0 sản phẩm</span>
         </div>
 
         <div id="lowStockEmpty" class="text-center text-secondary py-5 d-none">
           <i class="bi bi-check-circle text-success fs-2"></i>
-          <p class="mb-0 mt-2">Không có sản phẩm nào cần cảnh báo tồn kho.</p>
+          <p class="mb-0 mt-2">Không có sản phẩm tồn thấp.</p>
         </div>
 
         <div class="table-responsive" id="lowStockTableWrap">

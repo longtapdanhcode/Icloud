@@ -38,7 +38,7 @@ async function loadCurrentUser(token) {
   const user = result.data?.user || result.data;
 
   if (!user || !user.email) {
-    throw new Error("Backend không trả về thông tin tài khoản hợp lệ.");
+    throw new Error("Không tải được thông tin tài khoản. Hãy đăng nhập lại.");
   }
 
   return user;
@@ -69,7 +69,7 @@ loginForm.addEventListener("submit", async function (event) {
     if (!response.ok || result.success === false) {
       let msg = result.message || result.error?.message || "Email hoặc mật khẩu không chính xác.";
       if (msg === "Lỗi hệ thống" || response.status === 500) {
-        msg = "Chưa kết nối được máy chủ cơ sở dữ liệu MySQL. Vui lòng kiểm tra lại dịch vụ database hoặc kết nối mạng.";
+        msg = "Tạm thời không thể đăng nhập. Hãy thử lại sau.";
       }
       throw new Error(msg);
     }
@@ -78,7 +78,7 @@ loginForm.addEventListener("submit", async function (event) {
     const data = result.data;
 
     if (!data?.token) {
-      throw new Error("Backend không trả về JWT token.");
+      throw new Error("Không thể đăng nhập. Hãy thử lại.");
     }
 
     // Lưu token vào localStorage theo quyết định thống nhất chung của nhóm
@@ -98,7 +98,9 @@ loginForm.addEventListener("submit", async function (event) {
       localStorage.removeItem("accessToken");
     }
     showLogin();
-    showMessage(error.message || "Không thể kết nối máy chủ.");
+    showMessage(error instanceof TypeError || error instanceof SyntaxError
+      ? "Không thể đăng nhập. Kiểm tra kết nối rồi thử lại."
+      : error.message || "Không thể đăng nhập. Hãy thử lại.");
   } finally {
     loginButton.disabled = false;
     loginButton.textContent = "Đăng nhập";

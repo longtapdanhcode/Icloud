@@ -14,23 +14,7 @@
   <div id="app-layout"></div>
 
   <main class="page-content">
-    <!-- Live Connection Status Alert (Optional Notification Banner) -->
-    <div class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between p-3 mb-4 rounded-3"
-      role="status">
-      <div class="d-flex align-items-center gap-3">
-        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2 py-1 fs-6">
-          <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>MySQL Live
-        </span>
-        <div>
-          <h1 class="h6 fw-semibold text-dark mb-0">Phân hệ Quản lý Danh mục</h1>
-          <div class="small text-muted">Dữ liệu được truy vấn và đồng bộ trực tiếp từ cơ sở dữ liệu MySQL qua REST API.
-          </div>
-        </div>
-      </div>
-      <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle d-none d-md-inline-block">
-        REST API: /api/categories
-      </span>
-    </div>
+    <h1 class="h5 fw-semibold mb-3">Quản lý danh mục</h1>
 
     <!-- Metric Stat Cards -->
     <div class="row g-3 mb-4">
@@ -43,23 +27,17 @@
           <div class="stat-value" id="statTotalCategories">
             <span class="spinner-border spinner-border-sm text-secondary" role="status"></span>
           </div>
-          <div class="stat-footer text-success">
-            <i class="bi bi-check2-circle" aria-hidden="true"></i> Đang hoạt động
-          </div>
         </div>
       </div>
 
       <div class="col-sm-6 col-md-4">
         <div class="stat-card">
           <div class="stat-header">
-            <span class="stat-title">Sản phẩm liên kết</span>
+            <span class="stat-title">Sản phẩm đã phân loại</span>
             <i class="bi bi-diagram-3 text-secondary fs-6" aria-hidden="true"></i>
           </div>
           <div class="stat-value" id="statTotalCatProducts">
             <span class="spinner-border spinner-border-sm text-secondary" role="status"></span>
-          </div>
-          <div class="stat-footer text-muted">
-            <i class="bi bi-link-45deg" aria-hidden="true"></i> Ràng buộc khóa ngoại
           </div>
         </div>
       </div>
@@ -67,13 +45,10 @@
       <div class="col-sm-12 col-md-4">
         <div class="stat-card">
           <div class="stat-header">
-            <span class="stat-title">Phân quyền thao tác</span>
+            <span class="stat-title">Quyền của bạn</span>
             <i class="bi bi-shield-lock text-secondary fs-6" aria-hidden="true"></i>
           </div>
           <div class="stat-value" id="authRoleIndicator" style="font-size: 1.125rem;">Đang kiểm tra...</div>
-          <div class="stat-footer text-muted" id="authRoleDescription">
-            <i class="bi bi-shield-check" aria-hidden="true"></i> ADMIN toàn quyền, STAFF chỉ xem
-          </div>
         </div>
       </div>
     </div>
@@ -109,11 +84,8 @@
     <div class="content-card">
       <div class="content-card-header">
         <div class="d-flex align-items-center gap-2">
-          <h2 class="h6 mb-0 fw-bold">Danh sách các danh mục hàng hóa</h2>
+          <h2 class="h6 mb-0 fw-bold">Danh sách danh mục</h2>
           <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-2" id="categoryResultCount">--</span>
-        </div>
-        <div class="small text-muted">
-          Nguồn dữ liệu: bảng <code>categories</code> (MySQL)
         </div>
       </div>
 
@@ -122,7 +94,7 @@
         <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
           <span class="visually-hidden">Đang tải...</span>
         </div>
-        <div class="mt-3 text-secondary fw-medium">Đang tải danh sách danh mục từ máy chủ...</div>
+        <div class="mt-3 text-secondary fw-medium">Đang tải danh mục...</div>
       </div>
 
       <!-- Error State -->
@@ -130,8 +102,8 @@
         <div class="text-danger mb-2">
           <i class="bi bi-exclamation-triangle-fill fs-1" aria-hidden="true"></i>
         </div>
-        <h3 class="h5 fw-bold text-dark">Không thể kết nối đến máy chủ</h3>
-        <p class="text-secondary small mb-3" id="categoryErrorMessage">Đã xảy ra sự cố khi tải dữ liệu từ API.</p>
+        <h3 class="h5 fw-bold text-dark">Không tải được danh mục</h3>
+        <p class="text-secondary small mb-3" id="categoryErrorMessage">Kiểm tra kết nối rồi thử lại.</p>
         <button type="button" class="btn btn-outline-primary btn-sm px-3" id="btnRetryFetch">
           <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i> Thử lại
         </button>
@@ -142,9 +114,7 @@
         <div class="text-muted mb-2">
           <i class="bi bi-folder-x fs-1" aria-hidden="true"></i>
         </div>
-        <h3 class="h6 fw-bold text-dark">Không có danh mục nào</h3>
-        <p class="text-secondary small mb-3" id="categoryEmptyMessage">Chưa có danh mục nào được khởi tạo trong hệ
-          thống.</p>
+        <h3 class="h6 fw-bold text-dark mb-3">Chưa có danh mục</h3>
         <a href="/category-form.html" class="btn btn-primary-modern btn-sm px-3" id="addFirstCategoryBtn">
           <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Thêm danh mục đầu tiên
         </a>
@@ -156,11 +126,11 @@
           <thead>
             <tr>
               <th style="width: 50px;">#</th>
-              <th style="width: 110px;">Mã nhóm</th>
+              <th style="width: 140px;">Mã danh mục</th>
               <th style="width: 220px;">Tên danh mục</th>
-              <th>Mô tả chi tiết</th>
-              <th style="width: 160px;" class="text-center">Sản phẩm liên kết</th>
-              <th style="width: 120px;" class="text-end">Thao tác</th>
+              <th>Mô tả</th>
+              <th style="width: 160px;" class="text-center">Số sản phẩm</th>
+              <th id="categoryActionsHeader" style="width: 120px;" class="text-end" hidden>Thao tác</th>
             </tr>
           </thead>
           <tbody id="categoryTableBody">
@@ -186,13 +156,12 @@
           <!-- Modal Inline Error Alert -->
           <div id="deleteModalAlert" class="alert alert-danger d-none py-2 px-3 small mb-3" role="alert"></div>
 
-          <p class="mb-2">Bạn có chắc chắn muốn xóa danh mục sau khỏi hệ thống?</p>
+          <p class="mb-2">Xóa danh mục này?</p>
           <div class="p-2 bg-light rounded border fw-semibold text-dark mb-3" id="deleteCatTargetName">--</div>
           <div id="deleteCatWarningText"></div>
         </div>
         <div class="modal-footer border-0 pt-0">
-          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" id="cancelDeleteBtn">Hủy
-            bỏ</button>
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal" id="cancelDeleteBtn">Hủy</button>
           <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">
             <span class="spinner-border spinner-border-sm me-1 d-none" id="deleteSpinner" role="status"></span>
             <i class="bi bi-trash me-1" id="deleteIcon"></i>
