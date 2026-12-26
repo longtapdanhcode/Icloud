@@ -84,25 +84,27 @@ async function getLowStockProducts() {
   }));
 }
 
-async function getMovements(days, now = Date.now()) {
+async function getMovements(days, now = Date.now(), date) {
   const hourMs = 3600000;
   const dayMs = 24 * hourMs;
   const vnOffset = 7 * 3600000;
   const end = (Math.floor((now + vnOffset) / dayMs) + 1) * dayMs - vnOffset;
-  const start = end - days * dayMs;
+  const start = date ? Date.parse(date + 'T00:00:00+07:00') : end - days * dayMs;
   if (days === 1) {
+    const nextDay = start + dayMs;
+    const past = nextDay <= now;
     const rows = await db.query(
       `SELECT HOUR(t.created_at + INTERVAL 7 HOUR) AS hour_index,
               SUM(IF(t.type = 'IN', i.quantity, 0)) AS incoming,
               SUM(IF(t.type = 'OUT', i.quantity, 0)) AS outgoing
          FROM stock_transactions t
          JOIN stock_transaction_items i ON i.transaction_id = t.id
-        WHERE t.created_at >= ? AND t.created_at <= ?
+        WHERE t.created_at >= ? AND t.created_at ${past ? '<' : '<='} ?
         GROUP BY hour_index`,
-      [new Date(start), new Date(now)],
+      [new Date(start), new Date(past ? nextDay : now)],
     );
     const byHour = new Map(rows.map(row => [row.hour_index, row]));
-    const hours = Math.floor((now - start) / hourMs) + 1;
+    const hours = past ? 24 : Math.floor((now - start) / hourMs) + 1;
     return Array.from({ length: hours }, (_, hour) => {
       const row = byHour.get(hour);
       return { hour, incoming: Number(row?.incoming || 0), outgoing: Number(row?.outgoing || 0) };

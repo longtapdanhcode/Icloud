@@ -41,9 +41,14 @@
           </header>
           <div class="movement-period">
             <div class="view-switch" role="group" aria-label="Khoảng thời gian">
-              <button type="button" data-days="1" aria-pressed="true">Hôm nay</button>
+              <button type="button" data-days="1" aria-pressed="true">Một ngày</button>
               <button type="button" data-days="7" aria-pressed="false">7 ngày</button>
               <button type="button" data-days="30" aria-pressed="false">30 ngày</button>
+            </div>
+            <div id="movementDay">
+              <input type="date" id="movementDate" class="form-control form-control-sm" required
+                     min="1000-01-01" aria-label="Ngày xem biến động tồn kho theo giờ Việt Nam">
+              <button type="button" id="movementToday" class="btn btn-sm btn-outline-primary">Hôm nay</button>
             </div>
           </div>
           <div class="chart-totals" aria-live="polite">

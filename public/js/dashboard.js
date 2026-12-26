@@ -6,6 +6,8 @@
   let chart;
   const chartButtons = document.querySelectorAll('[data-chart]');
   let period = 1;
+  const todayVN = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+  let selectedDate = '';
   let chartType = 'doughnut';
   let movements;
   let movementRequest;
@@ -92,10 +94,11 @@
     canvas.hidden = !window.Chart || !rows.some(r => r.incoming || r.outgoing);
     $('chartCenter').hidden = !round || canvas.hidden;
     canvas.setAttribute('aria-label', (round ? 'Tỷ lệ nhập và xuất' : 'Lượng nhập và xuất theo ' + (hourly ? 'giờ' : 'ngày')) +
-      (hourly ? ' hôm nay' : ' trong ' + period + ' ngày'));
+      (hourly ? ' ngày ' + $('movementDate').value.split('-').reverse().join('/') : ' trong ' + period + ' ngày'));
     message.hidden = !canvas.hidden;
     if (canvas.hidden) {
-      message.textContent = window.Chart ? 'Chưa phát sinh nhập, xuất trong kỳ này.' : 'Xem số liệu ở bảng bên dưới.';
+      message.textContent = total ? 'Xem số liệu ở bảng bên dưới.' :
+        hourly ? 'Không có giao dịch trong ngày này.' : 'Chưa phát sinh nhập, xuất trong kỳ này.';
       return;
     }
     if (round) {
@@ -140,6 +143,11 @@
     movementRequest = new AbortController();
     const { signal } = movementRequest;
     movements = null;
+    const today = todayVN();
+    $('movementDay').hidden = period !== 1;
+    $('movementDate').max = today;
+    $('movementDate').value = selectedDate || today;
+    $('movementToday').disabled = !selectedDate;
     $('chartCenter').hidden = true;
     for (const btn of periodButtons) btn.setAttribute('aria-pressed', Number(btn.dataset.days) === period);
     $('countIn').textContent = $('countOut').textContent = '…';
@@ -147,7 +155,9 @@
     $('chartMessage').hidden = false;
     $('chartMessage').textContent = 'Đang tải…';
     try {
-      const res = await Api.request('/api/dashboard/movements?days=' + period, { signal });
+      const query = new URLSearchParams({ days: period });
+      if (period === 1 && selectedDate) query.set('date', selectedDate);
+      const res = await Api.request('/api/dashboard/movements?' + query, { signal });
       if (signal.aborted) return;
       movements = res.data;
       draw(movements);
@@ -190,6 +200,22 @@
     if (!user) return;
     Layout.render({ active: 'dashboard', user });
     $('btnRefreshDashboard').addEventListener('click', refresh);
+    const dateInput = $('movementDate');
+    dateInput.addEventListener('focus', () => { dateInput.max = todayVN(); });
+    dateInput.addEventListener('change', () => {
+      const today = todayVN();
+      dateInput.max = today;
+      if (!dateInput.reportValidity()) {
+        dateInput.value = selectedDate || today;
+        return;
+      }
+      selectedDate = dateInput.value === today ? '' : dateInput.value;
+      reloadChart();
+    });
+    $('movementToday').addEventListener('click', () => {
+      selectedDate = '';
+      reloadChart();
+    });
     for (const btn of chartButtons) btn.addEventListener('click', () => {
       chartType = btn.dataset.chart;
       for (const button of chartButtons) button.setAttribute('aria-pressed', button === btn);

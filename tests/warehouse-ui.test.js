@@ -92,6 +92,31 @@ test('Biểu đồ chấp nhận 1, 7 hoặc 30 ngày và yêu cầu xác thực
   }
 });
 
+test('Chọn ngày riêng cho ADMIN và STAFF, từ chối ngày sai và ngày tương lai', async () => {
+  const base = '/api/dashboard/movements?days=1&date=';
+  for (const token of [admin, staff]) {
+    const { body } = await api.get(base + '2024-02-29').set('Authorization', token).expect(200);
+    assert.deepEqual(body.data.map(row => row.hour), Array.from({ length: 24 }, (_, i) => i));
+  }
+  for (const date of ['', '2025-02-29', '2025-13-01', '9999-12-31', '2024-02-29&date=2024-03-01']) {
+    await api.get(base + date).set('Authorization', staff).expect(400);
+  }
+  await api.get('/api/dashboard/movements?days=7&date=2024-02-29').set('Authorization', staff).expect(400);
+});
+
+test('Ngày đã qua lấy đủ 24 giờ Việt Nam và loại mốc 00:00 ngày kế tiếp', async t => {
+  t.mock.method(db, 'query', async (sql, [from, until]) => {
+    assert.match(sql, /t\.created_at < \?/);
+    assert.equal(from.toISOString(), '2024-02-28T17:00:00.000Z');
+    assert.equal(until.toISOString(), '2024-02-29T17:00:00.000Z');
+    return [{ hour_index: 23, incoming: '7', outgoing: '2' }];
+  });
+  const rows = await dashboard.getMovements(1, Date.parse('2024-02-29T17:00:00Z'), '2024-02-29');
+  assert.equal(rows.length, 24);
+  assert.deepEqual(rows[0], { hour: 0, incoming: 0, outgoing: 0 });
+  assert.deepEqual(rows[23], { hour: 23, incoming: 7, outgoing: 2 });
+});
+
 test('Ngày Việt Nam bắt đầu lúc 17h UTC, khoảng trống trả số 0 và cộng theo số lượng', async t => {
   t.mock.method(db, 'query', async (sql, [start, end]) => {
     assert.equal(start.toISOString(), '2026-12-25T17:00:00.000Z');
