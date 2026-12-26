@@ -14,25 +14,6 @@
   <div id="app-layout"></div>
 
   <main class="page-content">
-    <!-- Live Connection Status Alert -->
-    <div class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between p-3 mb-4 rounded-3"
-      role="status">
-      <div class="d-flex align-items-center gap-3">
-        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2 py-1 fs-6">
-          <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>MySQL Live
-        </span>
-        <div>
-          <h1 class="h6 fw-semibold text-dark mb-0">Phân hệ Quản lý Danh mục</h1>
-          <div class="small text-muted">Dữ liệu được cập nhật trực tiếp vào MySQL qua REST API (POST/PUT
-            /api/categories).</div>
-        </div>
-      </div>
-      <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle d-none d-md-inline-block"
-        id="catModeBadge">
-        Chế độ Thêm mới
-      </span>
-    </div>
-
     <!-- Main Form Card -->
     <div class="row justify-content-center">
       <div class="col-lg-8 col-xl-7">
@@ -42,7 +23,7 @@
         <div class="content-card">
           <div class="content-card-header">
             <div>
-              <h2 class="h5 mb-1 fw-bold text-dark" id="catFormTitle">Thêm danh mục mới</h2>
+              <h1 class="h5 mb-1 fw-semibold text-dark" id="catFormTitle">Thêm danh mục mới</h1>
               <p class="text-muted small mb-0" id="catFormSubtitle">Nhập tên và thông tin phân loại mặt hàng trong hệ
                 thống kho</p>
             </div>

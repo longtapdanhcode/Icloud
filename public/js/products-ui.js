@@ -765,7 +765,6 @@ function initProductFormPage() {
   const formTitle = document.getElementById('formTitle');
   const formSubtitle = document.getElementById('formSubtitle');
   const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
-  const modeBadge = document.getElementById('modeBadge');
   const submitBtn = document.getElementById('submitBtn');
   const submitSpinner = document.getElementById('submitSpinner');
   const submitIcon = document.getElementById('submitIcon');
@@ -828,10 +827,6 @@ function initProductFormPage() {
       if (formTitle) formTitle.textContent = 'Chỉnh sửa sản phẩm';
       if (formSubtitle) formSubtitle.textContent = `Đang tải thông tin sản phẩm #${productId}...`;
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Chỉnh sửa sản phẩm';
-      if (modeBadge) {
-        modeBadge.className = 'badge bg-warning text-dark border border-warning-subtle d-none d-md-inline-block';
-        modeBadge.textContent = 'Chế độ Chỉnh sửa';
-      }
       if (submitText) submitText.textContent = 'Cập nhật sản phẩm';
       if (submitIcon) submitIcon.className = 'bi bi-check-lg me-1';
 
@@ -869,10 +864,6 @@ function initProductFormPage() {
       if (formTitle) formTitle.textContent = 'Thêm sản phẩm mới';
       if (formSubtitle) formSubtitle.textContent = 'Điền các thông tin chi tiết dưới đây để thêm mặt hàng vào hệ thống kho';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Thêm sản phẩm mới';
-      if (modeBadge) {
-        modeBadge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle d-none d-md-inline-block';
-        modeBadge.textContent = 'Chế độ Thêm mới';
-      }
       if (submitText) submitText.textContent = 'Lưu sản phẩm';
       if (submitIcon) submitIcon.className = 'bi bi-floppy me-1';
       if (qtyInput) qtyInput.value = 0; // Tồn kho ban đầu luôn là 0

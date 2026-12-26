@@ -14,23 +14,7 @@
   <div id="app-layout"></div>
 
   <main class="page-content">
-    <!-- Live Connection Status Alert (Optional Notification Banner) -->
-    <div class="alert alert-light border shadow-sm d-flex align-items-center justify-content-between p-3 mb-4 rounded-3"
-      role="status">
-      <div class="d-flex align-items-center gap-3">
-        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2 py-1 fs-6">
-          <i class="bi bi-hdd-network me-1" aria-hidden="true"></i>MySQL Live
-        </span>
-        <div>
-          <h1 class="h6 fw-semibold text-dark mb-0">Phân hệ Quản lý Danh mục</h1>
-          <div class="small text-muted">Dữ liệu được truy vấn và đồng bộ trực tiếp từ cơ sở dữ liệu MySQL qua REST API.
-          </div>
-        </div>
-      </div>
-      <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle d-none d-md-inline-block">
-        REST API: /api/categories
-      </span>
-    </div>
+    <h1 class="h5 fw-semibold mb-3">Quản lý danh mục</h1>
 
     <!-- Metric Stat Cards -->
     <div class="row g-3 mb-4">
@@ -111,9 +95,6 @@
         <div class="d-flex align-items-center gap-2">
           <h2 class="h6 mb-0 fw-bold">Danh sách các danh mục hàng hóa</h2>
           <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill px-2" id="categoryResultCount">--</span>
-        </div>
-        <div class="small text-muted">
-          Nguồn dữ liệu: bảng <code>categories</code> (MySQL)
         </div>
       </div>
 

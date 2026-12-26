@@ -544,7 +544,6 @@ function initCategoryFormPage(currentUser) {
   const formTitle = document.getElementById('catFormTitle');
   const formSubtitle = document.getElementById('catFormSubtitle');
   const breadcrumbCurrent = document.getElementById('catBreadcrumbCurrent');
-  const modeBadge = document.getElementById('catModeBadge');
   const submitBtn = document.getElementById('catSubmitBtn');
   const submitSpinner = document.getElementById('catSubmitSpinner');
   const submitIcon = document.getElementById('catSubmitIcon');
@@ -636,10 +635,6 @@ function initCategoryFormPage(currentUser) {
       if (formTitle) formTitle.textContent = 'Chỉnh sửa danh mục';
       if (formSubtitle) formSubtitle.textContent = `Mã danh mục: CAT-${String(categoryId).padStart(3, '0')}`;
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Chỉnh sửa danh mục';
-      if (modeBadge) {
-        modeBadge.className = 'badge bg-warning text-dark border border-warning-subtle d-none d-md-inline-block';
-        modeBadge.textContent = 'Chế độ Chỉnh sửa';
-      }
       if (submitText) submitText.textContent = 'Cập nhật danh mục';
       if (submitIcon) submitIcon.className = 'bi bi-check-lg me-1';
 
@@ -674,10 +669,6 @@ function initCategoryFormPage(currentUser) {
       if (formTitle) formTitle.textContent = 'Thêm danh mục mới';
       if (formSubtitle) formSubtitle.textContent = 'Nhập tên và thông tin phân loại mặt hàng trong hệ thống kho';
       if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Thêm danh mục mới';
-      if (modeBadge) {
-        modeBadge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle d-none d-md-inline-block';
-        modeBadge.textContent = 'Chế độ Thêm mới';
-      }
       if (submitText) submitText.textContent = 'Lưu danh mục';
       if (submitIcon) submitIcon.className = 'bi bi-floppy me-1';
       if (formLoadingState) formLoadingState.classList.add('d-none');
