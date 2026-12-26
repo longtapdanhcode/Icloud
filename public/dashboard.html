@@ -34,21 +34,29 @@
         <section class="dash-section movement">
           <header>
             <h2>Biến động tồn kho</h2>
-            <div class="view-switch" role="group" aria-label="Khoảng thời gian">
-              <button type="button" data-days="7" aria-pressed="true">7 ngày</button>
-              <button type="button" data-days="30" aria-pressed="false">30 ngày</button>
+            <div class="view-switch" role="group" aria-label="Loại biểu đồ">
+              <button type="button" data-chart="doughnut" aria-pressed="true"><i class="bi bi-pie-chart" aria-hidden="true"></i> Tròn</button>
+              <button type="button" data-chart="bar" aria-pressed="false"><i class="bi bi-bar-chart" aria-hidden="true"></i> Cột</button>
             </div>
           </header>
+          <div class="movement-period">
+            <div class="view-switch" role="group" aria-label="Khoảng thời gian">
+              <button type="button" data-days="1" aria-pressed="true">Hôm nay</button>
+              <button type="button" data-days="7" aria-pressed="false">7 ngày</button>
+              <button type="button" data-days="30" aria-pressed="false">30 ngày</button>
+            </div>
+          </div>
           <div class="chart-totals" aria-live="polite">
             <span>Nhập <b id="countIn"></b></span><span>Xuất <b id="countOut"></b></span>
           </div>
           <div class="chart-area">
             <canvas id="transactionChart" role="img" aria-label="Số lượng hàng nhập, xuất mỗi ngày"></canvas>
+            <div id="chartCenter" hidden><span>Tổng nhập + xuất</span><strong id="countTotal"></strong></div>
             <p class="text-secondary small" role="status" id="chartMessage" hidden></p>
           </div>
           <details id="dailyDetails">
-            <summary>Số lượng từng ngày</summary>
-            <table class="table table-sm text-end"><thead><tr><th>Ngày</th><th>Nhập</th><th>Xuất</th></tr></thead>
+            <summary id="detailLabel">Số lượng từng giờ</summary>
+            <table class="table table-sm text-end"><thead><tr><th id="bucketLabel">Giờ</th><th>Nhập</th><th>Xuất</th></tr></thead>
               <tbody id="dailyRows"></tbody>
             </table>
           </details>

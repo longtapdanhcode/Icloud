@@ -4,7 +4,10 @@
   const formatDate = day => day.split('-').reverse().slice(0, 2).join('/');
   const periodButtons = document.querySelectorAll('[data-days]');
   let chart;
-  let period = 7;
+  const chartButtons = document.querySelectorAll('[data-chart]');
+  let period = 1;
+  let chartType = 'doughnut';
+  let movements;
   let movementRequest;
 
   function node(tag, className, value) {
@@ -62,13 +65,23 @@
 
   function draw(rows) {
     const sum = key => rows.reduce((total, row) => total + row[key], 0);
-    $('countIn').textContent = number(sum('incoming'));
-    $('countOut').textContent = number(sum('outgoing'));
+    const incoming = sum('incoming');
+    const outgoing = sum('outgoing');
+    const total = incoming + outgoing;
+    const round = chartType === 'doughnut';
+    const hourly = period === 1;
+    const label = row => hourly ? String(row.hour).padStart(2, '0') + ':00' : formatDate(row.day);
+    const share = n => round && total ? ' (' + (n / total).toLocaleString('vi-VN', { style: 'percent', maximumFractionDigits: 1 }) + ')' : '';
+    $('countIn').textContent = number(incoming) + share(incoming);
+    $('countOut').textContent = number(outgoing) + share(outgoing);
+    $('countTotal').textContent = number(total);
+    $('detailLabel').textContent = hourly ? 'Số lượng từng giờ' : 'Số lượng từng ngày';
+    $('bucketLabel').textContent = hourly ? 'Giờ' : 'Ngày';
     const body = $('dailyRows');
     body.replaceChildren();
     for (const row of rows) {
       const tr = body.insertRow();
-      for (const value of [formatDate(row.day), number(row.incoming), number(row.outgoing)]) {
+      for (const value of [label(row), number(row.incoming), number(row.outgoing)]) {
         tr.insertCell().textContent = value;
       }
     }
@@ -77,15 +90,32 @@
     const canvas = $('transactionChart');
     chart?.destroy();
     canvas.hidden = !window.Chart || !rows.some(r => r.incoming || r.outgoing);
+    $('chartCenter').hidden = !round || canvas.hidden;
+    canvas.setAttribute('aria-label', (round ? 'Tỷ lệ nhập và xuất' : 'Lượng nhập và xuất theo ' + (hourly ? 'giờ' : 'ngày')) +
+      (hourly ? ' hôm nay' : ' trong ' + period + ' ngày'));
     message.hidden = !canvas.hidden;
     if (canvas.hidden) {
-      message.textContent = window.Chart ? 'Chưa phát sinh nhập, xuất trong kỳ này.' : 'Xem số liệu từng ngày ở bảng bên dưới.';
+      message.textContent = window.Chart ? 'Chưa phát sinh nhập, xuất trong kỳ này.' : 'Xem số liệu ở bảng bên dưới.';
+      return;
+    }
+    if (round) {
+      chart = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['Nhập', 'Xuất'],
+          datasets: [{ data: [incoming, outgoing], backgroundColor: ['#2563eb', '#0d9488'], borderWidth: 2 }],
+        },
+        options: {
+          animation: false, maintainAspectRatio: false, locale: 'vi-VN', cutout: '70%',
+          plugins: { legend: { display: false } },
+        },
+      });
       return;
     }
     chart = new Chart(canvas, {
       type: 'bar',
       data: {
-        labels: rows.map(row => formatDate(row.day)),
+        labels: rows.map(label),
         datasets: [
           { label: 'Nhập', data: rows.map(row => row.incoming), backgroundColor: '#2563eb' },
           { label: 'Xuất', data: rows.map(row => row.outgoing), backgroundColor: '#0d9488' },
@@ -108,16 +138,21 @@
   async function reloadChart() {
     movementRequest?.abort();
     movementRequest = new AbortController();
+    const { signal } = movementRequest;
+    movements = null;
+    $('chartCenter').hidden = true;
     for (const btn of periodButtons) btn.setAttribute('aria-pressed', Number(btn.dataset.days) === period);
     $('countIn').textContent = $('countOut').textContent = '…';
     $('dailyDetails').hidden = $('transactionChart').hidden = true;
     $('chartMessage').hidden = false;
     $('chartMessage').textContent = 'Đang tải…';
     try {
-      const res = await Api.request('/api/dashboard/movements?days=' + period, { signal: movementRequest.signal });
-      draw(res.data);
+      const res = await Api.request('/api/dashboard/movements?days=' + period, { signal });
+      if (signal.aborted) return;
+      movements = res.data;
+      draw(movements);
     } catch (err) {
-      if (err.name === 'AbortError') return;
+      if (signal.aborted || err.name === 'AbortError') return;
       $('countIn').textContent = $('countOut').textContent = '…';
       $('chartMessage').textContent = 'Chưa tải được biểu đồ. Hãy làm mới dữ liệu.';
     }
@@ -155,6 +190,11 @@
     if (!user) return;
     Layout.render({ active: 'dashboard', user });
     $('btnRefreshDashboard').addEventListener('click', refresh);
+    for (const btn of chartButtons) btn.addEventListener('click', () => {
+      chartType = btn.dataset.chart;
+      for (const button of chartButtons) button.setAttribute('aria-pressed', button === btn);
+      if (movements) draw(movements);
+    });
     for (const btn of periodButtons) btn.addEventListener('click', () => {
       period = Number(btn.dataset.days);
       reloadChart();

@@ -78,10 +78,13 @@ test('Bộ lọc tồn kho và thống kê áp dụng trước phân trang', asy
   assert.ok(ok.body.data.every(row => row.quantity > row.min_stock));
 });
 
-test('Biểu đồ chỉ chấp nhận 7 hoặc 30 ngày và yêu cầu xác thực', async () => {
+test('Biểu đồ chấp nhận 1, 7 hoặc 30 ngày và yêu cầu xác thực', async () => {
   const base = '/api/dashboard/movements';
   await api.get(base).expect(401);
   await api.get(base + '?days=0').set('Authorization', staff).expect(400);
+  const today = await api.get(base + '?days=1').set('Authorization', staff).expect(200);
+  assert.ok(today.body.data.length >= 1 && today.body.data.length <= 24);
+  today.body.data.forEach((row, i) => assert.equal(row.hour, i));
   for (const days of [7, 30]) {
     const res = await api.get(base + '?days=' + days).set('Authorization', staff).expect(200);
     assert.equal(res.body.data.length, days);
@@ -98,4 +101,19 @@ test('Ngày Việt Nam bắt đầu lúc 17h UTC, khoảng trống trả số 0 
   const rows = await dashboard.getMovements(7, Date.parse('2026-12-31T17:10:00Z'));
   assert.deepEqual(rows[5], { day: '2026-12-31', incoming: 14, outgoing: 6 });
   assert.deepEqual(rows[6], { day: '2027-01-01', incoming: 0, outgoing: 0 });
+});
+
+test('Hôm nay tính từ 00:00 giờ Việt Nam đến giờ hiện tại, kể cả giờ trống', async t => {
+  const start = Date.parse('2026-12-31T17:00:00Z');
+  t.mock.method(db, 'query', async (sql, [from, until]) => {
+    assert.equal(from.getTime(), start);
+    if (until.getTime() === start) return [];
+    assert.equal(until.getTime(), start + 7500000);
+    return [{ hour_index: 1, incoming: '15', outgoing: '3' }];
+  });
+  const empty = { hour: 0, incoming: 0, outgoing: 0 };
+  assert.deepEqual(await dashboard.getMovements(1, start), [empty]);
+  assert.deepEqual(await dashboard.getMovements(1, start + 7500000), [
+    empty, { hour: 1, incoming: 15, outgoing: 3 }, { ...empty, hour: 2 },
+  ]);
 });

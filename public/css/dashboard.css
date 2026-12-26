@@ -54,3 +54,23 @@
 @media (max-width: 991.98px) {
   .dash-section header a, .dash-section summary { line-height: 44px; }
 }
+
+.movement header { margin-bottom: .55rem; }
+.movement-period { margin-bottom: .85rem; }
+.chart-totals { gap: .45rem 1.25rem; }
+#chartCenter:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #52637c;
+  font-size: .75rem;
+  pointer-events: none;
+}
+#chartCenter strong { color: #14213a; font-size: 1.35rem; letter-spacing: -.02em; }
+@media (max-width: 460px) {
+  .movement .view-switch { width: 100%; }
+  .movement .view-switch button { flex: 1; padding-inline: .1rem; }
+  .chart-totals { font-size: .8rem; }
+}

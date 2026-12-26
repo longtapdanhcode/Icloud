@@ -26,8 +26,8 @@ async function getLowStock(req, res) {
 
 async function getMovements(req, res) {
   const days = req.query.days ?? '7';
-  if (!['7', '30'].includes(days)) {
-    throw AppError.badRequest('Chọn khoảng thời gian 7 hoặc 30 ngày.');
+  if (!['1', '7', '30'].includes(days)) {
+    throw AppError.badRequest('Chọn hôm nay, 7 ngày hoặc 30 ngày.');
   }
   return ok(res, await dashboardService.getMovements(Number(days)));
 }
