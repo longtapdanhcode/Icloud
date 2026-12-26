@@ -1,3 +1,4 @@
+const { exportAll } = require('../../utils/warehouseReports');
 const productsService = require('./products.service');
 const { parsePagination } = require('../../utils/pagination');
 const { ok, created } = require('../../utils/response');
@@ -69,15 +70,11 @@ async function getProducts(req, res) {
   if (!['all', 'alert', 'low', 'out', 'ok'].includes(stock)) {
     throw AppError.badRequest('Trạng thái tồn kho không hợp lệ.');
   }
-  const { items, total, stats } = await productsService.listProducts({
-    stock,
-    limit,
-    offset,
-    search,
-    category_id: categoryId,
-    sort,
-    order,
-  });
+  const filters = { stock, search, category_id: categoryId, sort, order };
+  if (req.query.format === 'xlsx') {
+    return exportAll(res, page => productsService.listProducts({ ...filters, ...page }), 'products');
+  }
+  const { items, total, stats } = await productsService.listProducts({ ...filters, offset, limit });
 
   return ok(res, items, { page, limit, total, totalPages: Math.ceil(total / limit), stats });
 }

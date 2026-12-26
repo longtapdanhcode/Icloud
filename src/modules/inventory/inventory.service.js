@@ -150,13 +150,18 @@ async function create(data, createdBy) {
   });
 }
 
-async function list({ page, limit, offset, type, productId, from, to }) {
+async function list({ limit, offset, type, productId, from, to, transactionId }) {
   if (type && !['IN', 'OUT'].includes(type)) {
     throw AppError.badRequest('type phải là IN hoặc OUT');
   }
 
   const conditions = [];
   const params = [];
+
+  if (transactionId) {
+    conditions.push('st.id = ?');
+    params.push(transactionId);
+  }
 
   if (type) {
     conditions.push('st.type = ?');
@@ -216,7 +221,7 @@ async function list({ page, limit, offset, type, productId, from, to }) {
   const placeholders = ids.map(() => '?').join(', ');
 
   const items = await db.query(
-    `SELECT sti.transaction_id, sti.product_id, p.name AS product_name,
+    `SELECT sti.transaction_id, sti.product_id, p.sku, p.name AS product_name,
             sti.quantity, sti.unit_price
      FROM stock_transaction_items sti
      JOIN products p ON p.id = sti.product_id
@@ -234,6 +239,7 @@ async function list({ page, limit, offset, type, productId, from, to }) {
 
     itemsByTransaction.get(item.transaction_id).push({
       product_id: item.product_id,
+      sku: item.sku,
       product_name: item.product_name,
       quantity: item.quantity,
       unit_price: item.unit_price,

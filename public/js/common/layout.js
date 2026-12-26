@@ -19,7 +19,7 @@
     /**
      * Render layout hoàn chỉnh
      * @param {object} params
-     * @param {'products'|'product-form'|'categories'|'category-form'|'dashboard'|'users'|'suppliers'|'stock-transactions'} params.active
+     * @param {'products'|'product-form'|'categories'|'category-form'|'dashboard'|'users'|'suppliers'|'stock-transactions'|'profile'} params.active
      * @param {object} params.user
      */
     render({ active = 'dashboard', user = null } = {}) {
@@ -49,6 +49,7 @@
         ['stock-transactions', 'arrow-left-right', 'Nhập / Xuất kho', 'Giao dịch'],
       ];
       if (role === 'ADMIN') menus.push(['users', 'people', 'Nhân viên', 'Quản trị']);
+      menus.push(['profile', 'person-circle', 'Hồ sơ cá nhân', 'Tài khoản']);
       const sidebarHtml = `
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu điều hướng chính">
@@ -82,7 +83,7 @@
               <div class="d-flex align-items-center gap-2 text-truncate">
                 <div class="avatar-badge bg-primary text-white" aria-hidden="true">${safeInitial}</div>
                 <div class="text-truncate">
-                  <div class="small fw-bold text-white text-truncate">${safeFullName}</div>
+                  <div id="sidebarName" class="small fw-bold text-white text-truncate">${safeFullName}</div>
                   <div class="small text-truncate" style="font-size: 0.75rem; color: #cbd5e1;">${safeEmail}</div>
                 </div>
               </div>
@@ -200,6 +201,7 @@
 
     getPageTitle(active) {
       switch (active) {
+        case 'profile': return 'Hồ sơ cá nhân';
         case 'products': return 'Danh sách sản phẩm';
         case 'product-form': return 'Thông tin sản phẩm';
         case 'categories': return 'Quản lý danh mục';

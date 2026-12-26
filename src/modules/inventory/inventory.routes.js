@@ -21,4 +21,6 @@ router.post(
   controller.create
 );
 
+router.get('/:id/pdf', authenticate, authorize('ADMIN', 'STAFF'), controller.printReceipt);
+
 module.exports = router;

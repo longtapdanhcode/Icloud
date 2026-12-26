@@ -197,6 +197,8 @@
     });
     for (const btn of periodButtons) btn.addEventListener('click', () => {
       period = Number(btn.dataset.days);
+      chartType = period === 1 ? 'doughnut' : 'bar';
+      for (const button of chartButtons) button.setAttribute('aria-pressed', button.dataset.chart === chartType);
       reloadChart();
     });
     await refresh();

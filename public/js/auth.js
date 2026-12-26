@@ -111,7 +111,9 @@ loginForm.addEventListener("submit", async function (event) {
 async function initAuth() {
   const urlParams = new URLSearchParams(window.location.search);
   const reason = urlParams.get("reason");
-  if (reason === "expired") {
+  if (reason === "updated") {
+    showMessage("Đã cập nhật tài khoản. Vui lòng đăng nhập lại.", "success");
+  } else if (reason === "expired") {
     showMessage("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
   } else if (reason === "unauthenticated") {
     showMessage("Vui lòng đăng nhập để tiếp tục.");

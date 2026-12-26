@@ -32,6 +32,7 @@ const ProductApi = {
     const url = `${this.baseUrl}?${params.toString()}`;
     const result = await window.Api.request(url, { signal });
     return {
+      exportUrl: url + '&format=xlsx',
       items: Array.isArray(result.data) ? result.data : [],
       meta: result.meta || { page, limit, total: 0, totalPages: 1 },
     };
@@ -241,6 +242,11 @@ function initProductListPage(currentUser) {
   const closeDeleteModalBtn = document.getElementById('closeDeleteProductModalBtn');
 
   // State Management
+  const exportBtn = document.getElementById('exportProducts');
+  let currentExport;
+  exportBtn.addEventListener('click', () => {
+    window.Api.download(currentExport, 'san-pham.xlsx', exportBtn, message => showToast(message, false));
+  });
   let currentPage = 1;
   let currentLimit = 10;
   let currentSearch = '';
@@ -282,6 +288,7 @@ function initProductListPage(currentUser) {
     activeAbortController = new AbortController();
 
     displayed = [];
+    exportBtn.disabled = true;
     // 2. Chuyển UI sang Loading state
     if (loadingState) loadingState.classList.remove('d-none');
     if (tableContainer) tableContainer.classList.add('d-none');
@@ -290,7 +297,7 @@ function initProductListPage(currentUser) {
     if (paginationContainer) paginationContainer.classList.add('d-none');
 
     try {
-      const { items, meta } = await ProductApi.list(
+      const { items, meta, exportUrl } = await ProductApi.list(
         {
           page: currentPage,
           limit: currentLimit,
@@ -331,6 +338,8 @@ function initProductListPage(currentUser) {
       }
 
       // 5. Render bảng và thanh phân trang
+      currentExport = exportUrl;
+      exportBtn.disabled = false;
       renderTable(items);
       renderPagination(meta);
     } catch (err) {

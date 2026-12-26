@@ -1,3 +1,4 @@
+const { sessionTag } = require('../utils/sessionTag');
 const jwt = require("jsonwebtoken");
 
 const env = require("../config/env");
@@ -45,7 +46,7 @@ async function authenticate(req, res, next) {
   try {
     // Lấy thông tin tài khoản mới nhất từ database.
     const users = await query(
-      `SELECT id, full_name, email, role, status
+      `SELECT id, full_name, email, role, status, password_hash
        FROM users
        WHERE id = ?
        LIMIT 1`,
@@ -64,6 +65,10 @@ async function authenticate(req, res, next) {
     }
 
     // Gắn thông tin mới nhất vào request.
+    if ((env.isProduction || payload.session !== undefined) && payload.session !== sessionTag(user)) {
+      return next(AppError.unauthorized("Thông tin đăng nhập đã thay đổi. Hãy đăng nhập lại."));
+    }
+    delete user.password_hash;
     req.user = user;
 
     return next();

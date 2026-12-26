@@ -1,0 +1,11 @@
+.profile { max-width: 1120px; }
+.profile-forms:not([hidden]) { display: grid; gap: 1.25rem; align-items: start; }
+.profile form, .profile h2 { margin: 0; }
+.profile form { min-width: 0; }
+.profile .form-control, .profile .btn { min-height: 44px; }
+.profile .form-control { margin-bottom: 1.15rem; }
+.profile .form-text { margin-top: -.85rem; margin-bottom: 1rem; }
+.profile .feedback:not(:empty) { margin-bottom: 1rem; font-size: .875rem; }
+@media (min-width: 750px) {
+  .profile-forms:not([hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
