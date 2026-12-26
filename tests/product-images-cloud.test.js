@@ -35,6 +35,9 @@ test('Cloudinary nhận WebP, trả URL và xóa đúng ảnh thuộc kho', asyn
     });
   });
   const destroy = t.mock.method(uploader, 'destroy', async () => ({ result: 'ok' }));
+  const samples = require('../src/modules/products/sample-images.json');
+  for (const image of Object.values(samples)) await images.discard(image.key);
+  assert.equal(destroy.mock.calls.length, 0);
   const result = await images.save({ mimetype: 'image/png', buffer });
   assert.equal(upload.mock.calls[0].arguments[0].cloud_name, 'demo');
   assert.match(result.key, /^inventory\/[a-f0-9-]{36}$/);

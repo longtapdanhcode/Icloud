@@ -6,6 +6,7 @@ const sharp = require('sharp');
 const cloudinary = require('cloudinary').v2;
 const env = require('../../config/env');
 const AppError = require('../../utils/AppError');
+const sharedImages = new Set(Object.values(require('./sample-images.json')).map(image => image.key));
 
 const directory = path.resolve(__dirname, '../../../.local-product-images');
 const cloud = {
@@ -72,7 +73,7 @@ async function save(file) {
 }
 
 async function discard(key) {
-  if (!key) return;
+  if (!key || sharedImages.has(key)) return;
   try {
     if (!env.isProduction && /^local\/[a-f0-9-]{36}$/.test(key)) {
       await fs.rm(path.join(directory, key.slice(6) + '.webp'), { force: true });

@@ -3,6 +3,7 @@
 const bcrypt = require('bcryptjs');
 const env = require('../src/config/env');
 const db = require('../src/config/db');
+const sampleImages = require('../src/modules/products/sample-images.json');
 
 const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD || 'Admin@123';
 const STAFF_PASSWORD = process.env.SEED_STAFF_PASSWORD || 'Staff@123';
@@ -65,8 +66,10 @@ async function main() {
   const categoryId = Object.fromEntries(categoryRows.map((c) => [c.name, c.id]));
 
   await db.query(
-    'INSERT IGNORE INTO products (sku, name, category_id, price, quantity, min_stock) VALUES ?',
-    [products.map(([sku, name, cat, price, min]) => [sku, name, categoryId[cat], price, 0, min])],
+    'INSERT IGNORE INTO products (sku, name, category_id, price, quantity, min_stock, image_url, image_public_id) VALUES ?',
+    [products.map(([sku, name, cat, price, min]) => [
+      sku, name, categoryId[cat], price, 0, min, sampleImages[sku]?.url ?? null, sampleImages[sku]?.key ?? null,
+    ])],
   );
 
   const [{ count: supplierCount }] = await db.query('SELECT COUNT(*) AS count FROM suppliers');
