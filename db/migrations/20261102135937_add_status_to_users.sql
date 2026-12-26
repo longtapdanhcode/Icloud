@@ -3,7 +3,7 @@
 --
 -- Quy tắc:
 --  * Mỗi file một thay đổi nhỏ. Đã merge vào main thì KHÔNG sửa file này nữa, muốn sửa thì tạo file mới.
---  * Bảng mới phải có PRIMARY KEY (Aiven MySQL bắt buộc).
+--  * Bảng mới phải có PRIMARY KEY.
 --  * Không xóa cột/bảng đang có dữ liệu nếu chưa thống nhất với cả nhóm.
 --
 -- Ví dụ:

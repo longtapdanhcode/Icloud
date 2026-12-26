@@ -28,8 +28,8 @@ test('URL thường: không bật SSL', () => {
   assert.equal(opts.uri, 'mysql://u:p@localhost:3306/db');
 });
 
-test('URL Aiven có ssl-mode=REQUIRED: bỏ tham số khỏi URI và bật SSL', () => {
-  const opts = loadOptions({ DATABASE_URL: 'mysql://u:p@host.aivencloud.com:12345/defaultdb?ssl-mode=REQUIRED' });
+test('URL MySQL có ssl-mode=REQUIRED: bỏ tham số khỏi URI và bật SSL', () => {
+  const opts = loadOptions({ DATABASE_URL: 'mysql://u:p@mysql.proxy.example.com:12345/inventory?ssl-mode=REQUIRED' });
   assert.ok(!opts.uri.includes('ssl-mode'));
   assert.deepEqual(opts.ssl, { rejectUnauthorized: false });
 });

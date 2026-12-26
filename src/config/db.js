@@ -5,7 +5,7 @@ let pool;
 let sslWarned = false;
 
 // Cấu hình kết nối dùng chung cho app và các script (migrate, backup/restore).
-// mysql2 không hiểu tham số ssl-mode trong URL (Aiven có sẵn), nên bỏ nó đi và tự bật SSL.
+// mysql2 không hiểu tham số ssl-mode trong URL, nên bỏ nó đi và tự bật SSL.
 function connectionOptions(databaseUrl = env.DATABASE_URL) {
   if (!databaseUrl) {
     throw new Error('DATABASE_URL is not set');
