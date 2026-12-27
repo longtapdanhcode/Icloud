@@ -25,6 +25,7 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       // cho phép Bootstrap/Chart.js từ CDN
+      'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
       'script-src': ["'self'", 'https://cdn.jsdelivr.net'],
       'style-src': ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
     },
@@ -54,6 +55,10 @@ app.use('/api/stock-transactions', require('./modules/inventory/inventory.routes
 app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
 
 app.use('/api', notFound);
+
+if (!env.isProduction) {
+  app.use('/product-images', express.static(require('./modules/products/images').directory, { index: false }));
+}
 
 app.use(express.static(path.join(__dirname, '..', 'public')));
 

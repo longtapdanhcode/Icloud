@@ -1,4 +1,5 @@
 
+const { exportAll, receipt } = require('../../utils/warehouseReports');
 const service = require('./inventory.service');
 const { ok, created, paginated } = require('../../utils/response');
 const { parsePagination } = require('../../utils/pagination');
@@ -48,13 +49,11 @@ async function list(req, res) {
     throw AppError.badRequest('from không được lớn hơn to');
   }
 
-  const { rows, total } = await service.list({
-    ...pagination,
-    type: req.query.type,
-    productId,
-    from,
-    to,
-  });
+  const filters = { type: req.query.type, productId, from, to };
+  if (req.query.format === 'xlsx') {
+    return exportAll(res, page => service.list({ ...filters, ...page }), 'transactions');
+  }
+  const { rows, total } = await service.list({ ...filters, ...pagination });
 
   return paginated(res, rows, {
     page: pagination.page,
@@ -63,4 +62,13 @@ async function list(req, res) {
   });
 }
 
-module.exports = { create, list };
+async function printReceipt(req, res) {
+  if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(Number(req.params.id))) {
+    throw AppError.badRequest('Mã phiếu không hợp lệ.');
+  }
+  const { rows } = await service.list({ transactionId: Number(req.params.id), limit: 1, offset: 0 });
+  if (!rows.length) throw AppError.notFound('Không tìm thấy phiếu kho.');
+  receipt(res, rows[0]);
+}
+
+module.exports = { create, list, printReceipt };

@@ -15,6 +15,7 @@
     rel="stylesheet"
   >
   <link rel="stylesheet" href="/css/products-admin.css">
+  <link rel="stylesheet" href="/css/receipt.css" media="print">
 </head>
 
 <body>
@@ -82,10 +83,15 @@
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
           <h2 class="h6 fw-bold mb-0">Lịch sử nhập, xuất kho</h2>
 
+          <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-secondary" id="exportTransactions" disabled>
+            <i class="bi bi-file-earmark-excel me-1"></i>Xuất Excel
+          </button>
           <button type="button" class="btn btn-outline-secondary" id="btn-refresh">
             <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
             Làm mới
           </button>
+          </div>
         </div>
 
         <!-- Bộ lọc -->
@@ -284,6 +290,13 @@
 
         <div class="modal-body" id="transaction-detail-body">
           Đang tải...
+        </div>
+        <div class="modal-footer">
+          <div class="small text-danger me-auto" id="pdfError" role="alert"></div>
+          <button class="btn btn-outline-secondary" type="button" id="printPaper"><i class="bi bi-printer"></i> In phiếu</button>
+          <button class="btn btn-primary-modern" id="printReceipt" type="button">
+            <i class="bi bi-file-earmark-pdf"></i>Tải phiếu PDF
+          </button>
         </div>
       </div>
     </div>

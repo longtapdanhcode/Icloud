@@ -11,14 +11,15 @@ const productsController = require('./products.controller');
 // - DELETE: ADMIN (STAFF không được phép xóa sản phẩm)
 
 const router = Router();
+const { parsePhoto } = require('./images');
 
 // Yêu cầu đăng nhập cho toàn bộ phân hệ sản phẩm
 router.use(authenticate);
 
 router.get('/', productsController.getProducts);
 router.get('/:id', productsController.getProductById);
-router.post('/', authorize('ADMIN', 'STAFF'), productsController.createProduct);
-router.put('/:id', authorize('ADMIN', 'STAFF'), productsController.updateProduct);
+router.post('/', authorize('ADMIN', 'STAFF'), parsePhoto, productsController.createProduct);
+router.put('/:id', authorize('ADMIN', 'STAFF'), parsePhoto, productsController.updateProduct);
 router.delete('/:id', authorize('ADMIN'), productsController.deleteProduct);
 
 module.exports = router;

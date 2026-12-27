@@ -1,0 +1,14 @@
+@page { size: A4; margin: 15mm; }
+body:has(#detail-modal.show) { overflow: visible !important; padding: 0 !important; background: white; }
+body:has(#detail-modal.show) > :not(#detail-modal) { display: none !important; }
+#detail-modal.show, #detail-modal .modal-dialog, #detail-modal .modal-content,
+#detail-modal .modal-body, #detail-modal .table-responsive {
+  display: block; position: static; overflow: visible; height: auto; max-height: none;
+  border: none; padding: 0 !important; margin: 0; width: 100%; max-width: none;
+}
+#detail-modal .modal-footer, #detail-modal .btn-close { display: none; }
+#detail-modal .modal-header { justify-content: center; margin-bottom: 1rem; }
+#detail-modal .col-md-6 { width: 50%; overflow-wrap: anywhere; }
+#detail-modal tr { break-inside: avoid; }
+#detail-modal tfoot { display: table-row-group; }
+#detail-modal .badge { color: black !important; }

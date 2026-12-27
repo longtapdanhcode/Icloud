@@ -15,115 +15,68 @@
   <div id="app-layout"></div>
 
   <main class="page-content dashboard-page">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <header class="dash-heading">
       <h1 class="h5 fw-semibold mb-0">Tổng quan kho hàng</h1>
-      <button id="btnRefreshDashboard" type="button" class="btn btn-outline-primary btn-sm">
-        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Làm mới dữ liệu
+      <button id="btnRefreshDashboard" type="button" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Làm mới
       </button>
-    </div>
-
-    <div id="dashboardAlert" class="alert d-none" role="alert"></div>
-
-    <div id="dashboardLoading" class="text-center py-5">
-      <div class="spinner-border text-primary" role="status"></div>
-      <div class="text-secondary mt-3">Đang tải số liệu kho...</div>
-    </div>
-
-    <div id="dashboardContent" class="d-none">
-      <section class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-          <article class="dashboard-stat-card">
-            <div class="dashboard-stat-icon icon-blue"><i class="bi bi-box-seam"></i></div>
-            <div class="dashboard-stat-label">Tổng sản phẩm</div>
-            <div class="dashboard-stat-value" id="totalProducts">0</div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-          <article class="dashboard-stat-card">
-            <div class="dashboard-stat-icon icon-green"><i class="bi bi-boxes"></i></div>
-            <div class="dashboard-stat-label">Tổng số lượng tồn</div>
-            <div class="dashboard-stat-value" id="totalQuantity">0</div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-          <article class="dashboard-stat-card">
-            <div class="dashboard-stat-icon icon-purple"><i class="bi bi-cash-stack"></i></div>
-            <div class="dashboard-stat-label">Giá trị tồn kho ước tính</div>
-            <div class="dashboard-stat-value dashboard-money" id="totalInventoryValue">0 ₫</div>
-          </article>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-          <article class="dashboard-stat-card">
-            <div class="dashboard-stat-icon icon-orange"><i class="bi bi-arrow-left-right"></i></div>
-            <div class="dashboard-stat-label">Tổng giao dịch</div>
-            <div class="dashboard-stat-value" id="totalTransactions">0</div>
-          </article>
-        </div>
+    </header>
+    <div id="dashboardAlert" class="alert alert-danger" role="alert" hidden></div>
+    <div id="dashboardLoading" class="py-5 text-center text-secondary" role="status">Đang tải số liệu kho…</div>
+    <div id="dashboardContent" hidden>
+      <section class="metrics" aria-label="Số liệu toàn kho">
+        <a href="/products.html"><span><i class="bi bi-box-seam"></i>Sản phẩm</span><strong id="productTotal"></strong></a>
+        <div><span><i class="bi bi-boxes"></i>Số lượng tồn</span><strong id="qtyTotal"></strong></div>
+        <div><span><i class="bi bi-cash-stack"></i>Giá trị theo giá bán</span><strong id="stockValue"></strong></div>
+        <a href="/products.html?stock=alert"><span><i class="bi bi-exclamation-triangle"></i>Cần nhập thêm</span><strong id="alertTotal"></strong></a>
       </section>
-
-      <section class="row g-3 mb-4">
-        <div class="col-lg-7">
-          <article class="dashboard-panel h-100">
-            <div class="dashboard-panel-heading">
-              <h2 class="h6 fw-bold mb-0">Số phiếu nhập và xuất kho</h2>
+      <div class="dash-pair">
+        <section class="dash-section movement">
+          <header>
+            <h2>Biến động tồn kho</h2>
+            <div class="view-switch" role="group" aria-label="Loại biểu đồ">
+              <button type="button" data-chart="doughnut" aria-pressed="true"><i class="bi bi-pie-chart" aria-hidden="true"></i> Tròn</button>
+              <button type="button" data-chart="bar" aria-pressed="false"><i class="bi bi-bar-chart" aria-hidden="true"></i> Cột</button>
             </div>
-            <div class="dashboard-chart-wrap">
-              <canvas id="transactionChart" aria-label="Biểu đồ giao dịch nhập và xuất kho"></canvas>
+          </header>
+          <div class="movement-period">
+            <div class="view-switch" role="group" aria-label="Khoảng thời gian">
+              <button type="button" data-days="1" aria-pressed="true">Một ngày</button>
+              <button type="button" data-days="7" aria-pressed="false">7 ngày</button>
+              <button type="button" data-days="30" aria-pressed="false">30 ngày</button>
             </div>
-          </article>
-        </div>
-        <div class="col-lg-5">
-          <article class="dashboard-panel h-100">
-            <div class="dashboard-panel-heading">
-              <h2 class="h6 fw-bold mb-0">Giao dịch và tồn kho</h2>
+            <div id="movementDay">
+              <input type="date" id="movementDate" class="form-control form-control-sm" required
+                     min="1000-01-01" aria-label="Ngày xem biến động tồn kho theo giờ Việt Nam">
+              <button type="button" id="movementToday" class="btn btn-sm btn-outline-primary">Hôm nay</button>
             </div>
-            <div class="dashboard-transaction-row">
-              <span><i class="bi bi-box-arrow-in-down text-success me-2"></i>Nhập kho</span>
-              <strong id="inTransactions">0</strong>
-            </div>
-            <div class="dashboard-transaction-row">
-              <span><i class="bi bi-box-arrow-up text-primary me-2"></i>Xuất kho</span>
-              <strong id="outTransactions">0</strong>
-            </div>
-            <div class="dashboard-transaction-row">
-              <span><i class="bi bi-exclamation-triangle text-warning me-2"></i>Sản phẩm tồn thấp</span>
-              <strong id="lowStockCount">0</strong>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="dashboard-panel">
-        <div class="dashboard-panel-heading flex-wrap">
-          <div>
-            <h2 class="h6 fw-bold mb-1">Cảnh báo tồn kho thấp</h2>
-            <p class="small text-secondary mb-0">Tồn kho bằng hoặc thấp hơn mức tối thiểu.</p>
           </div>
-          <span class="badge text-bg-warning" id="lowStockBadge">0 sản phẩm</span>
-        </div>
-
-        <div id="lowStockEmpty" class="text-center text-secondary py-5 d-none">
-          <i class="bi bi-check-circle text-success fs-2"></i>
-          <p class="mb-0 mt-2">Không có sản phẩm tồn thấp.</p>
-        </div>
-
-        <div class="table-responsive" id="lowStockTableWrap">
-          <table class="table align-middle dashboard-table mb-0">
-            <thead>
-              <tr>
-                <th>Sản phẩm</th>
-                <th>Danh mục</th>
-                <th class="text-end">Tồn kho</th>
-                <th class="text-end">Mức tối thiểu</th>
-                <th class="text-end">Thiếu hụt</th>
-                <th class="text-center">Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody id="lowStockTableBody"></tbody>
-          </table>
-        </div>
+          <div class="chart-totals" aria-live="polite">
+            <span>Nhập <b id="countIn"></b></span><span>Xuất <b id="countOut"></b></span>
+          </div>
+          <div class="chart-area">
+            <canvas id="transactionChart" role="img" aria-label="Số lượng hàng nhập, xuất mỗi ngày"></canvas>
+            <div id="chartCenter" hidden><span>Tổng nhập + xuất</span><strong id="countTotal"></strong></div>
+            <p class="text-secondary small" role="status" id="chartMessage" hidden></p>
+          </div>
+          <details id="dailyDetails">
+            <summary id="detailLabel">Số lượng từng giờ</summary>
+            <table class="table table-sm text-end"><thead><tr><th id="bucketLabel">Giờ</th><th>Nhập</th><th>Xuất</th></tr></thead>
+              <tbody id="dailyRows"></tbody>
+            </table>
+          </details>
+        </section>
+        <section class="dash-section">
+          <header><h2>Cảnh báo tồn kho</h2><a href="/products.html?stock=alert">Xem tất cả <i class="bi bi-arrow-right"></i></a></header>
+          <div class="stock-heading"><span>Sản phẩm</span><span>Tồn / Tối thiểu</span></div>
+          <div id="alerts"></div>
+        </section>
+      </div>
+      <section class="dash-section recent">
+        <header><h2>Giao dịch gần đây</h2><a href="/stock-transactions.html">Lịch sử <i class="bi bi-arrow-right"></i></a></header>
+        <div id="recentList"></div>
       </section>
-      <p class="small text-secondary text-end mt-3 mb-0" id="lastUpdated"></p>
+      <div id="lastUpdated" class="text-secondary text-end mt-3 small"></div>
     </div>
   </main>
 

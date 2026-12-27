@@ -1,0 +1,3 @@
+ALTER TABLE products
+  ADD COLUMN image_url VARCHAR(1024) NULL,
+  ADD COLUMN image_public_id VARCHAR(255) NULL;

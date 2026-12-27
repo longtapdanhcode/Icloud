@@ -108,6 +108,8 @@
         throw errObj;
       }
 
+      if (options.file && response.ok) return response.blob();
+
       let json = {};
       try {
         json = await response.json();
@@ -167,6 +169,25 @@
         throw err;
       }
     },
+  };
+
+  Api.download = async function (url, filename, button, onError) {
+    button.disabled = true;
+    const label = button.innerHTML;
+    button.textContent = 'Đang tạo tệp…';
+    try {
+      const file = await Api.request(url, { file: true });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    } catch (error) {
+      onError(error.message || 'Không tạo được tệp. Hãy thử lại.');
+    } finally {
+      button.disabled = false;
+      button.innerHTML = label;
+    }
   };
 
   window.Api = Api;

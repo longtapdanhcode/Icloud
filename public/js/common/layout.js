@@ -19,7 +19,7 @@
     /**
      * Render layout hoàn chỉnh
      * @param {object} params
-     * @param {'products'|'product-form'|'categories'|'category-form'|'dashboard'|'users'|'suppliers'|'stock-transactions'} params.active
+     * @param {'products'|'product-form'|'categories'|'category-form'|'dashboard'|'users'|'suppliers'|'stock-transactions'|'profile'} params.active
      * @param {object} params.user
      */
     render({ active = 'dashboard', user = null } = {}) {
@@ -41,10 +41,19 @@
         : 'badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1';
 
       // 1. Sidebar HTML
+      const menus = [
+        ['dashboard', 'grid-1x2', 'Tổng quan', 'Kho hàng'],
+        ['products', 'box-seam', 'Sản phẩm'],
+        ['categories', 'tags', 'Danh mục'],
+        ['suppliers', 'truck', 'Nhà cung cấp'],
+        ['stock-transactions', 'arrow-left-right', 'Nhập / Xuất kho', 'Giao dịch'],
+      ];
+      if (role === 'ADMIN') menus.push(['users', 'people', 'Nhân viên', 'Quản trị']);
+      menus.push(['profile', 'person-circle', 'Hồ sơ cá nhân', 'Tài khoản']);
       const sidebarHtml = `
         <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
         <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu điều hướng chính">
-          <a href="/dashboard.html" class="sidebar-brand text-decoration-none">
+          <a href="/dashboard.html" class="sidebar-brand text-decoration-none" aria-label="Cloud Inventory">
             <div class="brand-icon" aria-hidden="true">
               <i class="bi bi-boxes"></i>
             </div>
@@ -54,81 +63,19 @@
             </div>
           </a>
 
+          <button type="button" class="btn menu-close" id="closeMenu" aria-label="Đóng menu">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
           <ul class="sidebar-menu">
-            <li class="menu-header">TỔNG QUAN</li>
-            <li class="menu-item">
-              <a href="/dashboard.html" class="menu-link ${active === 'dashboard' ? 'active' : ''}">
-                <i class="bi bi-speedometer2" aria-hidden="true"></i>
-                <span>Bảng điều khiển</span>
-              </a>
-            </li>
-
-            <li class="menu-header">QUẢN LÝ KHO</li>
-            <li class="menu-item">
-              <a href="/products.html" class="menu-link ${active === 'products' ? 'active' : ''}">
-                <i class="bi bi-box-seam" aria-hidden="true"></i>
-                <span>Sản phẩm</span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="/product-form.html" class="menu-link ${active === 'product-form' ? 'active' : ''}">
-                <i class="bi bi-plus-circle" aria-hidden="true"></i>
-                <span>Thêm sản phẩm</span>
-              </a>
-            </li>
-            <li class="menu-item">
-              <a href="/categories.html" class="menu-link ${active === 'categories' ? 'active' : ''}">
-                <i class="bi bi-tags" aria-hidden="true"></i>
-                <span>Danh mục</span>
-              </a>
-            </li>
-            ${role === 'ADMIN'
-          ? `
-            <li class="menu-item">
-              <a href="/category-form.html" class="menu-link ${active === 'category-form' ? 'active' : ''}">
-                <i class="bi bi-folder-plus" aria-hidden="true"></i>
-                <span>Thêm danh mục</span>
-              </a>
-            </li>
-              `
-          : ''
-        }
-            <li class="menu-header">QUẢN LÝ NHÀ CUNG CẤP & KHO</li>
-
-            <li class="menu-item">
-              <a href="/suppliers.html" class="menu-link ${active === 'suppliers' ? 'active' : ''}">
-                <i class="bi bi-truck" aria-hidden="true"></i>
-                <span>Nhà cung cấp</span>
-              </a>
-            </li>
-
-            <li class="menu-item">
-              <a href="/stock-transactions.html" class="menu-link ${active === 'stock-transactions' ? 'active' : ''}">
-                <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
-                <span>Nhập / Xuất kho</span>
-              </a>
-            </li>
-
-            ${role === 'ADMIN'
-          ? `
-            <li class="menu-header">QUẢN TRỊ HỆ THỐNG</li>
-            <li class="menu-item">
-              <a href="/users.html" class="menu-link ${active === 'users' ? 'active' : ''}">
-                <i class="bi bi-people" aria-hidden="true"></i>
-                <span>Quản lý nhân viên</span>
-              </a>
-            </li>
-              `
-          : ''
-        }
-
-            <li class="menu-header">HỆ THỐNG</li>
-            <li class="menu-item">
-              <a href="/health" target="_blank" rel="noopener noreferrer" class="menu-link">
-                <i class="bi bi-activity" aria-hidden="true"></i>
-                <span>Trạng thái hệ thống</span>
-              </a>
-            </li>
+            ${menus.map(([href, icon, title, section]) => {
+              const current = active === href || (active === 'category-form' && href === 'categories') ||
+                (active === 'product-form' && href === 'products');
+              return `${section ? '<li class="menu-header">' + section + '</li>' : ''}
+                <li class="menu-item"><a href="/${href}.html" title="${title}" aria-label="${title}"
+                  class="menu-link${current ? ' active' : ''}" ${current ? 'aria-current="page"' : ''}>
+                  <i class="bi bi-${icon}" aria-hidden="true"></i><span>${title}</span>
+                </a></li>`;
+            }).join('')}
           </ul>
 
           <div class="sidebar-footer">
@@ -136,13 +83,10 @@
               <div class="d-flex align-items-center gap-2 text-truncate">
                 <div class="avatar-badge bg-primary text-white" aria-hidden="true">${safeInitial}</div>
                 <div class="text-truncate">
-                  <div class="small fw-bold text-white text-truncate">${safeFullName}</div>
+                  <div id="sidebarName" class="small fw-bold text-white text-truncate">${safeFullName}</div>
                   <div class="small text-truncate" style="font-size: 0.75rem; color: #cbd5e1;">${safeEmail}</div>
                 </div>
               </div>
-              <button id="btnSidebarLogout" class="btn btn-sm btn-outline-light border-0 p-1" style="color: #cbd5e1;" title="Đăng xuất" aria-label="Đăng xuất" type="button">
-                <i class="bi bi-box-arrow-right fs-5" aria-hidden="true"></i>
-              </button>
             </div>
           </div>
         </aside>
@@ -152,7 +96,7 @@
       const navbarHtml = `
         <header class="admin-navbar">
           <div class="d-flex align-items-center gap-2 gap-sm-3 min-w-0">
-            <button class="btn btn-sm btn-outline-secondary d-lg-none" id="sidebarToggle" type="button" aria-label="Mở menu điều hướng" aria-controls="adminSidebar" aria-expanded="false">
+            <button class="btn sidebar-toggle" id="sidebarToggle" type="button" aria-label="Mở menu điều hướng" aria-controls="adminSidebar" aria-expanded="false">
               <i class="bi bi-list fs-5" aria-hidden="true"></i>
             </button>
             <nav aria-label="breadcrumb" class="min-w-0">
@@ -203,9 +147,7 @@
         }
       };
 
-      const btnSidebarLogout = document.getElementById('btnSidebarLogout');
       const btnNavbarLogout = document.getElementById('btnNavbarLogout');
-      if (btnSidebarLogout) btnSidebarLogout.addEventListener('click', handleLogout);
       if (btnNavbarLogout) btnNavbarLogout.addEventListener('click', handleLogout);
 
       // Xử lý toggle sidebar trên thiết bị di động
@@ -215,11 +157,35 @@
       if (toggleBtn && sidebar) {
         const setMenuOpen = (isOpen) => {
           sidebar.classList.toggle('show', isOpen);
+          sidebar.inert = !isOpen;
+          document.getElementById('adminMainContainer').inert = isOpen;
+          toggleBtn.setAttribute('aria-label', isOpen ? 'Đóng menu' : 'Mở menu');
           if (backdrop) backdrop.classList.toggle('show', isOpen);
           toggleBtn.setAttribute('aria-expanded', String(isOpen));
         };
+        const desktop = window.matchMedia('(min-width: 992px)');
+        const applyMode = () => {
+          setMenuOpen(false);
+          const compact = desktop.matches && localStorage.getItem('compactMenu') === '1';
+          container.classList.toggle('compact', compact);
+          sidebar.inert = !desktop.matches;
+          toggleBtn.setAttribute('aria-expanded', String(desktop.matches && !compact));
+          toggleBtn.setAttribute('aria-label', desktop.matches && !compact ? 'Thu gọn menu' : 'Mở menu');
+        };
+        desktop.addEventListener('change', applyMode);
+        applyMode();
         toggleBtn.addEventListener('click', () => {
-          setMenuOpen(!sidebar.classList.contains('show'));
+          if (desktop.matches) {
+            localStorage.setItem('compactMenu', container.classList.contains('compact') ? '0' : '1');
+            applyMode();
+          } else {
+            setMenuOpen(!sidebar.classList.contains('show'));
+            if (sidebar.classList.contains('show')) sidebar.querySelector('.menu-link.active')?.focus();
+          }
+        });
+        document.getElementById('closeMenu').addEventListener('click', () => {
+          setMenuOpen(false);
+          toggleBtn.focus();
         });
         if (backdrop) {
           backdrop.addEventListener('click', () => setMenuOpen(false));
@@ -235,11 +201,12 @@
 
     getPageTitle(active) {
       switch (active) {
+        case 'profile': return 'Hồ sơ cá nhân';
         case 'products': return 'Danh sách sản phẩm';
         case 'product-form': return 'Thông tin sản phẩm';
         case 'categories': return 'Quản lý danh mục';
         case 'category-form': return 'Thông tin danh mục';
-        case 'dashboard': return 'Bảng điều khiển';
+        case 'dashboard': return 'Tổng quan';
         case 'users': return 'Quản lý nhân viên';
         case 'suppliers': return 'Quản lý nhà cung cấp';
         case 'stock-transactions': return 'Quản lý nhập / xuất kho';

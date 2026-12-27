@@ -119,6 +119,7 @@
       if (state.loading) return;
   
       state.loading = true;
+      $('exportTransactions').disabled = true;
   
       const tbody = $('transaction-table-body');
   
@@ -152,6 +153,8 @@
         );
   
         state.transactions = getData(result);
+        state.exportQuery = params.toString();
+        $('exportTransactions').disabled = !state.transactions.length;
         state.total = Number(result.meta?.total || 0);
   
         renderTransactions();
@@ -484,6 +487,8 @@
     // =========================
   
     async function showTransactionDetail(id) {
+      $('pdfError').textContent = '';
+      $('printPaper').hidden = $('printReceipt').hidden = true;
       $('transaction-detail-body').innerHTML = `
         <div class="text-center py-4">
           <div class="spinner-border text-primary"></div>
@@ -504,6 +509,13 @@
         return;
       }
   
+      $('printPaper').hidden = $('printReceipt').hidden = false;
+      $('printPaper').onclick = () => window.print();
+      $('detail-modal').querySelector('.modal-title').textContent =
+        transaction.type === 'IN' ? 'Phiếu nhập kho' : 'Phiếu xuất kho';
+      $('printReceipt').onclick = () => API.download('/api/stock-transactions/' + id + '/pdf',
+        'phieu-' + (transaction.type === 'IN' ? 'nhap-' : 'xuat-') + id + '.pdf',
+        $('printReceipt'), message => { $('pdfError').textContent = message; });
       const isIn = transaction.type === 'IN';
   
       const itemsHtml = (transaction.items || []).map((item) => `
@@ -591,6 +603,9 @@
             </tfoot>
           </table>
         </div>
+        <div class="d-none d-print-flex justify-content-around mt-5 fw-bold">
+          <span>Người lập phiếu</span><span>${isIn ? 'Người giao hàng' : 'Người nhận hàng'}</span><span>Thủ kho</span>
+        </div>
       `;
     }
   
@@ -599,6 +614,10 @@
     // =========================
   
     function bindEvents() {
+      $('exportTransactions').addEventListener('click', () => API.download(
+        '/api/stock-transactions?' + state.exportQuery + '&format=xlsx',
+        'nhap-xuat-kho.xlsx', $('exportTransactions'), message => showToast(message, 'error'),
+      ));
       $('btn-create-in').addEventListener('click', () => {
         openTransactionModal('IN');
       });
@@ -684,7 +703,8 @@
         ]);
   
         await loadTransactions();
-  
+        const detail = new URLSearchParams(location.search).get('detail');
+        if (/^[1-9]\d*$/.test(detail)) await showTransactionDetail(Number(detail));
       } catch (error) {
         console.error('[StockTransactions]', error);
         showToast(getErrorMessage(error), 'error');

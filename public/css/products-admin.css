@@ -528,6 +528,8 @@ body {
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
+.form-select { padding-right: 2.1rem; }
+
 /* Interaction affordances & keyboard focus (R-32, R-39) */
 a[href],
 button:not(:disabled),
@@ -592,7 +594,7 @@ summary:focus-visible,
 }
 
 /* Responsive adjustments */
-@media (max-width: 992px) {
+@media (max-width: 991.98px) {
   .admin-sidebar {
     position: fixed;
     left: -256px;
@@ -638,4 +640,62 @@ summary:focus-visible,
   .form-select {
     transition: none;
   }
+}
+
+.admin-sidebar { background: #0f1b31; }
+.admin-sidebar .brand-icon { background: #2563eb; border: 0; border-radius: 7px; width: 32px; height: 32px; }
+.sidebar-menu { overflow-y: auto; min-height: 0; }
+.menu-header { margin: .45rem 0 .4rem; color: #91a5c2; }
+.menu-link { min-height: 44px; gap: .8rem; color: #ced9eb; }
+.menu-link.active { background: #213858; border: 0; box-shadow: inset 3px 0 #60a5fa; }
+.menu-link.active i { color: #93c5fd; }
+.sidebar-toggle { padding: 0; width: 44px; height: 44px; color: #475569; flex: none; }
+.sidebar-toggle:hover { background: #f1f5f9; }
+.admin-navbar { padding-left: .75rem; }
+.menu-close { display: none; }
+.min-w-0 { min-width: 0; }
+.page-content { margin-inline: auto; }
+.view-switch { display: inline-flex; padding: 3px; background: #eff3f8; border-radius: 7px; gap: 2px; }
+.view-switch button { color: #475569; background: transparent; border: 1px solid transparent; font-size: .82rem; font-weight: 500; padding: .32rem .62rem; border-radius: 5px; }
+.view-switch button[aria-pressed="true"] { color: #1848a0; background: white; border-color: #dbe3ef; box-shadow: 0 1px 2px #0f172a0d; }
+.metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 1.25rem; border-radius: 10px; background: white; border: 1px solid var(--app-border); }
+.metrics > * { padding: 1rem; display: grid; gap: 6px; color: inherit; text-decoration: none; align-content: space-between; }
+.metrics > :nth-child(even) { border-left: 1px solid var(--app-border); }
+.metrics span { display: flex; gap: .55rem; align-items: center; font-size: .83rem; color: #52637c; font-weight: 500; }
+.metrics i { font-size: 1rem; color: #4268a5; }
+.metrics strong { font-size: clamp(1rem,1.65vw,1.45rem); letter-spacing: -.025em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.metrics a:hover span { color: #1d4ed8; text-decoration: underline; }
+.stock-warning { color: #a34b04; }
+@media (min-width: 768px) {
+  .metrics { grid-template-columns: 1fr 1fr 1.4fr 1fr; }
+  .metrics > :not(:first-child) { border-left: 1px solid var(--app-border); }
+}
+@media (min-width: 992px) {
+  .admin-sidebar { position: sticky; top: 0; width: 224px; height: 100dvh; }
+  .compact .admin-sidebar { width: 72px; }
+  .compact .menu-header, .compact .menu-link span, .compact .sidebar-brand > div + div, .compact .avatar-badge + div { display: none; }
+  .compact .menu-link { justify-content: center; margin: 4px 0; }
+  .compact .sidebar-footer { padding-inline: 20px; }
+  .compact .sidebar-brand { padding: 0; justify-content: center; }
+}
+@media (max-width: 991.98px) {
+  .menu-close { display: block; position: absolute; right: .35rem; top: .35rem; width: 44px; height: 44px; color: white; }
+  .menu-close:hover { background: #213858; color: white; }
+  .admin-sidebar { height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+  .view-switch button, .btn-action-icon, .menu-link, .page-content .btn, .page-content .form-select, .page-content .form-control, #btnNavbarLogout { min-height: 44px; min-width: 44px; }
+  .btn-action-icon { display: inline-flex; align-items: center; justify-content: center; }
+  .page-content { padding: 1rem; }
+}
+@media (max-width: 767.98px) {
+  .metrics > :nth-child(n+3) { border-top: 1px solid var(--app-border); }
+  .metrics > * { padding: .8rem; }
+  .metrics span { font-size: .78rem; }
+  .admin-navbar { padding: 0 .6rem 0 .25rem; }
+  .content-card-header, .content-card-body { padding: .85rem; }
+}
+@media (max-width: 460px) {
+  .metrics i, .admin-navbar .badge { display: none; }
+  .admin-navbar .breadcrumb-item::before { display: none; }
+  .admin-navbar .breadcrumb-item { padding: 0; }
+  .page-content { padding: .8rem; }
 }

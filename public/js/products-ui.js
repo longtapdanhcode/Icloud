@@ -19,18 +19,20 @@ const ProductApi = {
   /**
    * Lấy danh sách sản phẩm có tìm kiếm, lọc, sắp xếp, phân trang qua Api.request
    */
-  async list({ page = 1, limit = 10, search = '', category_id = '', sort = 'created_at', order = 'desc' } = {}, signal = null) {
+  async list({ page = 1, limit = 10, search = '', category_id = '', stock, sort = 'created_at', order = 'desc' } = {}, signal = null) {
     const params = new URLSearchParams();
     if (page) params.set('page', String(page));
     if (limit) params.set('limit', String(limit));
     if (search && search.trim()) params.set('search', search.trim());
     if (category_id && String(category_id).trim()) params.set('category_id', String(category_id).trim());
+    if (stock) params.set('stock', stock);
     if (sort) params.set('sort', sort);
     if (order) params.set('order', order);
 
     const url = `${this.baseUrl}?${params.toString()}`;
     const result = await window.Api.request(url, { signal });
     return {
+      exportUrl: url + '&format=xlsx',
       items: Array.isArray(result.data) ? result.data : [],
       meta: result.meta || { page, limit, total: 0, totalPages: 1 },
     };
@@ -112,25 +114,6 @@ function escapeHtml(str) {
 function formatCurrency(num) {
   const value = Number(num) || 0;
   return value.toLocaleString('vi-VN') + ' ₫';
-}
-
-/**
- * Định dạng ngày giờ hiển thị
- */
-function formatDate(dateStr) {
-  if (!dateStr) return '<span class="text-muted">--</span>';
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return escapeHtml(dateStr);
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-    const hours = String(d.getHours()).padStart(2, '0');
-    const minutes = String(d.getMinutes()).padStart(2, '0');
-    return `${day}/${month}/${year} <span class="text-muted small">${hours}:${minutes}</span>`;
-  } catch {
-    return escapeHtml(dateStr);
-  }
 }
 
 /**
@@ -226,7 +209,23 @@ function initProductListPage(currentUser) {
 
   // KPI elements
   const statTotal = document.getElementById('statTotalProducts');
-  const statCategoryCount = document.getElementById('statCategoryCount');
+  const stockFilter = document.getElementById('stockFilter');
+  const requestedStock = new URLSearchParams(location.search).get('stock');
+  if ([...stockFilter.options].some(o => o.value === requestedStock)) stockFilter.value = requestedStock;
+  const table = document.getElementById('catalogTable');
+  const grid = document.getElementById('productGrid');
+  const buttons = document.querySelectorAll('[data-view]');
+  let view = localStorage.getItem('catalogView') === 'grid' ? 'grid' : 'table';
+  let displayed = [];
+  for (const button of buttons) {
+    button.setAttribute('aria-pressed', button.dataset.view === view);
+    button.addEventListener('click', () => {
+      view = button.dataset.view;
+      localStorage.setItem('catalogView', view);
+      for (const b of buttons) b.setAttribute('aria-pressed', b === button);
+      if (displayed.length) renderTable(displayed);
+    });
+  }
   const statLow = document.getElementById('statLowStock');
   const statOut = document.getElementById('statOutOfStock');
   const statValue = document.getElementById('statInventoryValue');
@@ -243,6 +242,11 @@ function initProductListPage(currentUser) {
   const closeDeleteModalBtn = document.getElementById('closeDeleteProductModalBtn');
 
   // State Management
+  const exportBtn = document.getElementById('exportProducts');
+  let currentExport;
+  exportBtn.addEventListener('click', () => {
+    window.Api.download(currentExport, 'san-pham.xlsx', exportBtn, message => showToast(message, false));
+  });
   let currentPage = 1;
   let currentLimit = 10;
   let currentSearch = '';
@@ -261,9 +265,6 @@ function initProductListPage(currentUser) {
   async function loadCategoriesFilter() {
     try {
       const categories = await CategoryApi.list();
-      if (statCategoryCount) {
-        statCategoryCount.textContent = categories.length;
-      }
       if (categoryFilter) {
         let optionsHtml = '<option value="">Tất cả danh mục</option>';
         categories.forEach(cat => {
@@ -273,7 +274,6 @@ function initProductListPage(currentUser) {
       }
     } catch (err) {
       console.warn('Không thể tải danh mục cho bộ lọc:', err);
-      if (statCategoryCount) statCategoryCount.textContent = '0';
     }
   }
 
@@ -287,6 +287,8 @@ function initProductListPage(currentUser) {
     }
     activeAbortController = new AbortController();
 
+    displayed = [];
+    exportBtn.disabled = true;
     // 2. Chuyển UI sang Loading state
     if (loadingState) loadingState.classList.remove('d-none');
     if (tableContainer) tableContainer.classList.add('d-none');
@@ -295,12 +297,13 @@ function initProductListPage(currentUser) {
     if (paginationContainer) paginationContainer.classList.add('d-none');
 
     try {
-      const { items, meta } = await ProductApi.list(
+      const { items, meta, exportUrl } = await ProductApi.list(
         {
           page: currentPage,
           limit: currentLimit,
           search: currentSearch,
           category_id: currentCategory,
+          stock: stockFilter.value,
           sort: currentSort,
           order: currentOrder,
         },
@@ -324,8 +327,9 @@ function initProductListPage(currentUser) {
         statTotal.textContent = meta.total;
       }
 
-      // Tính thống kê dựa trên dữ liệu sản phẩm của trang hiện tại
-      updatePageStats(items);
+      statLow.textContent = meta.stats.low_count;
+      statOut.textContent = meta.stats.out_count;
+      statValue.textContent = formatCurrency(meta.stats.inventory_value);
 
       // 4. Kiểm tra Empty state
       if (!items || items.length === 0) {
@@ -334,6 +338,8 @@ function initProductListPage(currentUser) {
       }
 
       // 5. Render bảng và thanh phân trang
+      currentExport = exportUrl;
+      exportBtn.disabled = false;
       renderTable(items);
       renderPagination(meta);
     } catch (err) {
@@ -359,49 +365,21 @@ function initProductListPage(currentUser) {
     }
   }
 
-  /**
-   * Tính toán và hiển thị thống kê cho các thẻ KPI trang
-   */
-  function updatePageStats(items) {
-    if (!items || items.length === 0) {
-      if (statLow) statLow.textContent = '0';
-      if (statOut) statOut.textContent = '0';
-      if (statValue) statValue.textContent = '0 ₫';
-      return;
-    }
+  stockFilter.addEventListener('change', () => {
+    currentPage = 1;
+    history.replaceState(null, '', location.pathname + (stockFilter.value === 'all' ? '' : '?stock=' + stockFilter.value));
+    loadProducts();
+  });
 
-    let lowStockCount = 0;
-    let outOfStockCount = 0;
-    let totalPageValue = 0;
-
-    items.forEach(p => {
-      const qty = Number(p.quantity) || 0;
-      const minStock = Number(p.min_stock) || 0;
-      const price = Number(p.price) || 0;
-
-      if (qty === 0) {
-        outOfStockCount++;
-      } else if (qty <= minStock) {
-        lowStockCount++;
-      }
-      totalPageValue += qty * price;
-    });
-
-    if (statLow) statLow.textContent = lowStockCount;
-    if (statOut) statOut.textContent = outOfStockCount;
-    if (statValue) statValue.textContent = formatCurrency(totalPageValue);
-  }
-
-  /**
-   * Render dữ liệu vào các hàng của bảng sản phẩm
-   */
   function renderTable(items) {
-    if (!tableBody) return;
-    if (tableContainer) tableContainer.classList.remove('d-none');
-
-    const startIndex = (currentPage - 1) * currentLimit;
-
-    tableBody.innerHTML = items.map((p, idx) => {
+    displayed = items;
+    tableContainer.classList.remove('d-none');
+    const isGrid = view === 'grid';
+    table.hidden = isGrid;
+    grid.hidden = !isGrid;
+    const target = isGrid ? grid : tableBody;
+    (isGrid ? tableBody : grid).replaceChildren();
+    target.innerHTML = items.map(p => {
       const qty = Number(p.quantity) || 0;
       const minStock = Number(p.min_stock) || 0;
 
@@ -439,29 +417,35 @@ function initProductListPage(currentUser) {
 
       actionButtons += '</div>';
 
-      return `
-        <tr>
-          <td class="text-secondary small col-num" style="width: 44px;">${startIndex + idx + 1}</td>
-          <td><span class="col-sku">${escapedSku}</span></td>
-          <td>
-            <div class="fw-semibold text-dark">${escapedName}</div>
-            <div class="small text-muted d-block d-md-none">${p.category_name ? escapeHtml(p.category_name) : 'Chưa phân loại'}</div>
-          </td>
-          <td>${escapedCat}</td>
-          <td class="fw-semibold text-end col-num">${formatCurrency(p.price)}</td>
-          <td class="text-center col-num">
-            <span class="fw-bold ${qty === 0 ? 'text-danger' : qty <= minStock ? 'text-warning' : 'text-dark'}">${qty.toLocaleString('vi-VN')}</span>
-            <span class="text-muted small">/ ${minStock}</span>
-          </td>
-          <td class="text-center">${statusBadge}</td>
-          <td class="small text-secondary col-num">${formatDate(p.created_at)}</td>
-          <td class="text-end">${actionButtons}</td>
-        </tr>
-      `;
+      const photo = `<span class="product-photo">
+        <i class="bi bi-box-seam" aria-hidden="true"></i>
+        ${p.image_url ? '<img loading="lazy" alt="" src="' + escapeHtml(p.image_url) + '">' : ''}
+      </span>`;
+      const title = `<span class="product-title"><strong>${escapedName}</strong><small>${escapedSku}</small></span>`;
+      const stockText = `<b class="${qty === 0 ? 'text-danger' : qty <= minStock ? 'stock-warning' : ''}">${qty.toLocaleString('vi-VN')}</b>
+        <span class="text-secondary"> / ${minStock.toLocaleString('vi-VN')}</span>`;
+      const href = '/product-form.html?mode=edit&id=' + p.id;
+      if (isGrid) {
+        return `<article class="catalog-item">
+          <a class="catalog-link" href="${href}">${photo}${title}</a>
+          <div class="catalog-meta">${escapedCat}${statusBadge}</div>
+          <strong>${formatCurrency(p.price)}</strong>
+          <div class="catalog-meta"><span title="Tồn kho / Tối thiểu">Tồn ${stockText}</span>${actionButtons}</div>
+        </article>`;
+      }
+      return `<tr>
+        <td><a class="catalog-link" href="${href}">${photo}${title}</a></td>
+        <td>${escapedCat}</td>
+        <td class="fw-semibold text-end col-num">${formatCurrency(p.price)}</td>
+        <td class="text-center col-num">${stockText}</td>
+        <td class="text-center">${statusBadge}</td>
+        <td class="text-end">${actionButtons}</td>
+      </tr>`;
     }).join('');
-
-    // Gán sự kiện click xóa cho các nút vừa render
-    const deleteButtons = tableBody.querySelectorAll('.btn-delete-product');
+    for (const img of target.querySelectorAll('img')) {
+      img.addEventListener('error', () => img.remove());
+    }
+    const deleteButtons = target.querySelectorAll('.btn-delete-product');
     deleteButtons.forEach(btn => {
       btn.addEventListener('click', function () {
         const id = parseInt(this.getAttribute('data-id'), 10);
@@ -715,6 +699,8 @@ function initProductListPage(currentUser) {
       if (searchInput) searchInput.value = '';
       if (clearSearchBtn) clearSearchBtn.style.display = 'none';
       if (categoryFilter) categoryFilter.value = '';
+      stockFilter.value = 'all';
+      history.replaceState(null, '', location.pathname);
       if (sortSelect) sortSelect.value = 'date_desc';
       currentSearch = '';
       currentCategory = '';
@@ -773,6 +759,53 @@ function initProductFormPage() {
   const formContentBody = document.getElementById('formContentBody');
 
   let initialData = null;
+  const photo = document.getElementById('productImage');
+  const preview = document.getElementById('imagePreview');
+  const remove = document.getElementById('removeImage');
+  const photoError = document.getElementById('imageError');
+  let objectURL;
+  let removeExisting = false;
+
+  function displayPhoto(url) {
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = url?.startsWith('blob:') ? url : null;
+    preview.hidden = remove.hidden = !url;
+    document.getElementById('imageLabel').textContent = url ? 'Thay ảnh' : 'Chọn ảnh';
+    if (url) preview.src = url;
+    else preview.removeAttribute('src');
+  }
+
+  function resetPhoto() {
+    photo.value = '';
+    photoError.textContent = '';
+    removeExisting = false;
+    displayPhoto(initialData?.image_url);
+  }
+
+  photo.addEventListener('change', () => {
+    const file = photo.files[0];
+    if (!file) return resetPhoto();
+    if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/webp', 'image/png'].includes(file.type)) {
+      resetPhoto();
+      photoError.textContent = 'Chọn ảnh JPG, PNG hoặc WebP tối đa 5 MB.';
+      return;
+    }
+    removeExisting = false;
+    photoError.textContent = '';
+    displayPhoto(URL.createObjectURL(file));
+  });
+  preview.addEventListener('error', () => {
+    if (objectURL) resetPhoto();
+    else preview.hidden = true;
+    photoError.textContent = 'Không đọc được ảnh. Hãy chọn ảnh khác.';
+  });
+  remove.addEventListener('click', () => {
+    if (objectURL && initialData?.image_url) return resetPhoto();
+    photo.value = '';
+    photoError.textContent = '';
+    removeExisting = Boolean(initialData?.image_url);
+    displayPhoto(null);
+  });
 
   /**
    * Hiển thị thông báo Alert chung cho trang form
@@ -831,6 +864,7 @@ function initProductFormPage() {
       try {
         const prod = await ProductApi.getById(productId);
         initialData = prod;
+        resetPhoto();
 
         // Điền dữ liệu thật
         if (skuInput) skuInput.value = prod.sku || '';
@@ -877,6 +911,7 @@ function initProductFormPage() {
   // Reset Form
   if (resetBtn) {
     resetBtn.addEventListener('click', function (e) {
+      resetPhoto();
       e.preventDefault();
       if (mode === 'edit' && initialData) {
         if (skuInput) skuInput.value = initialData.sku || '';
@@ -907,6 +942,7 @@ function initProductFormPage() {
     if (!submitBtn) return;
     submitBtn.disabled = isSubmitting;
     if (resetBtn) resetBtn.disabled = isSubmitting;
+    photo.disabled = remove.disabled = isSubmitting;
     if (cancelBtn) cancelBtn.classList.toggle('disabled', isSubmitting);
 
     if (isSubmitting) {
@@ -992,14 +1028,21 @@ function initProductFormPage() {
         min_stock: minStockVal,
       };
 
+      if (removeExisting) payload.remove_image = true;
+      let body = payload;
+      if (photo.files.length) {
+        body = new FormData();
+        body.append('product', JSON.stringify(payload));
+        body.append('image', photo.files[0]);
+      }
       setSubmittingState(true);
 
       try {
         if (mode === 'edit') {
-          await ProductApi.update(productId, payload);
+          await ProductApi.update(productId, body);
           showToast(`Đã cập nhật sản phẩm ${skuVal}.`, true);
         } else {
-          await ProductApi.create(payload);
+          await ProductApi.create(body);
           showToast(`Đã thêm sản phẩm ${skuVal}.`, true);
         }
 

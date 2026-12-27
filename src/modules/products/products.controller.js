@@ -1,6 +1,7 @@
+const { exportAll } = require('../../utils/warehouseReports');
 const productsService = require('./products.service');
 const { parsePagination } = require('../../utils/pagination');
-const { ok, created, paginated } = require('../../utils/response');
+const { ok, created } = require('../../utils/response');
 const AppError = require('../../utils/AppError');
 
 /**
@@ -65,16 +66,17 @@ async function getProducts(req, res) {
   // 6. Search query
   const search = typeof req.query.search === 'string' ? req.query.search : undefined;
 
-  const { items, total } = await productsService.listProducts({
-    limit,
-    offset,
-    search,
-    category_id: categoryId,
-    sort,
-    order,
-  });
+  const stock = req.query.stock || 'all';
+  if (!['all', 'alert', 'low', 'out', 'ok'].includes(stock)) {
+    throw AppError.badRequest('Trạng thái tồn kho không hợp lệ.');
+  }
+  const filters = { stock, search, category_id: categoryId, sort, order };
+  if (req.query.format === 'xlsx') {
+    return exportAll(res, page => productsService.listProducts({ ...filters, ...page }), 'products');
+  }
+  const { items, total, stats } = await productsService.listProducts({ ...filters, offset, limit });
 
-  return paginated(res, items, { page, limit, total });
+  return ok(res, items, { page, limit, total, totalPages: Math.ceil(total / limit), stats });
 }
 
 /**
@@ -168,6 +170,7 @@ async function createProduct(req, res) {
     category_id: finalCategoryId,
     price: finalPrice,
     min_stock: finalMinStock,
+    file: req.file,
   });
 
   return created(res, newProduct);
@@ -275,6 +278,8 @@ async function updateProduct(req, res) {
     category_id: nextCategoryId,
     price: nextPrice,
     min_stock: nextMinStock,
+    file: req.file,
+    removeImage: req.body?.remove_image === true,
   });
 
   return ok(res, updatedProduct);
